@@ -1,0 +1,16 @@
+[
+  {
+    "id": "taishan-tourism-2025",
+    "school": "（校名待补）",
+    "major": "旅游管理（本科·景区运营·智慧文旅）",
+    "year": 2025,
+    "degree": "本科",
+    "totalRequire": 160,
+    "totalTerms": 8,
+    "modules": 6,
+    "courses": 113,
+    "file": "plans/taishan-tourism-2025.json",
+    "updated": "2026-12",
+    "note": "从教务培养方案 PDF 结构化：六模块 160 学分，含四选一模块约束与每门课的开课学期"
+  }
+]

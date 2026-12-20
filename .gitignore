@@ -1,0 +1,19 @@
+# 导出的成绩备份（里面是真实成绩和课名，别提交进仓库）
+*备份*.json
+备份*.json
+成绩*.json
+grad-credit*.json
+
+# 抽掉内置方案后留下的原文件
+.strip-backup/
+
+# 系统垃圾
+Thumbs.db
+desktop.ini
+.DS_Store
+*.tmp
+
+# 调试用的临时产物
+_*.png
+_*.txt
+_*.html

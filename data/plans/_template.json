@@ -1,0 +1,99 @@
+{
+  "id": "school-major-year",
+  "meta": {
+    "school": "你的学校",
+    "major": "你的专业（方向）",
+    "year": 2025,
+    "enrolledYear": 2025,
+    "totalTerms": 8,
+    "totalRequire": 160,
+    "notes": [
+      "把你抄数据时遇到的坑写在这里，后面维护的人会感谢你",
+      "比如：方案里第七节和第八节的学分对不上，以第八节为准"
+    ]
+  },
+  "modules": [
+    {
+      "id": "gen-req",
+      "name": "通识必修课",
+      "require": 40,
+      "free": false,
+      "courses": [
+        { "code": "100000001", "name": "思想道德与法治", "credit": 3, "terms": [1] },
+        { "code": "100000002", "name": "大学体育1", "credit": 1, "terms": [1] },
+        { "code": "100000003", "name": "大学体育2", "credit": 1, "terms": [2] }
+      ]
+    },
+    {
+      "id": "gen-el",
+      "name": "通识选修课",
+      "require": 6,
+      "free": false,
+      "groups": [
+        {
+          "name": "四史（选 1 门）",
+          "require": 1,
+          "codes": ["100010001", "100010002", "100010003"]
+        }
+      ],
+      "courses": [
+        { "code": "100010001", "name": "党史", "credit": 1, "required": false, "terms": [1, 2] },
+        { "code": "100010002", "name": "新中国史", "credit": 1, "required": false, "terms": [1, 2] },
+        { "code": "100010003", "name": "改革开放史", "credit": 1, "required": false, "terms": [1, 2] }
+      ]
+    },
+    {
+      "id": "base",
+      "name": "学科基础课程",
+      "require": 20,
+      "free": false,
+      "courses": [
+        { "code": "100020001", "name": "高等数学A(上)", "credit": 5, "terms": [1] },
+        { "code": "100020002", "name": "高等数学A(下)", "credit": 5, "terms": [2] }
+      ]
+    },
+    {
+      "id": "core",
+      "name": "专业核心课程",
+      "require": 25,
+      "free": false,
+      "courses": [
+        { "code": "100030001", "name": "专业导论", "credit": 2, "terms": [1] }
+      ]
+    },
+    {
+      "id": "elective",
+      "name": "专业选修课",
+      "require": 30,
+      "free": false,
+      "choiceGroups": [
+        {
+          "name": "方向一：××模块（满 10 学分）",
+          "require": 10,
+          "codes": ["100040001", "100040002"]
+        },
+        {
+          "name": "方向二：××模块（满 10 学分）",
+          "require": 10,
+          "codes": ["100040003", "100040004"]
+        }
+      ],
+      "courses": [
+        { "code": "100040001", "name": "选修课甲", "credit": 2, "required": false, "terms": [3] },
+        { "code": "100040002", "name": "选修课乙", "credit": 2, "required": false, "terms": [4] },
+        { "code": "100040003", "name": "选修课丙", "credit": 2, "required": false, "terms": [3] },
+        { "code": "100040004", "name": "选修课丁", "credit": 2, "required": false, "terms": [4] }
+      ]
+    },
+    {
+      "id": "practice",
+      "name": "集中实践",
+      "require": 30,
+      "free": false,
+      "courses": [
+        { "code": "100050001", "name": "毕业实习", "credit": 10, "terms": [7] },
+        { "code": "100050002", "name": "毕业论文（设计）", "credit": 10, "terms": [8] }
+      ]
+    }
+  ]
+}

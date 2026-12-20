@@ -1,0 +1,1135 @@
+{
+  "id": "taishan-tourism-2025",
+  "meta": {
+    "school": "（校名待补）",
+    "major": "旅游管理（本科·景区运营·智慧文旅）",
+    "year": 2025,
+    "enrolledYear": 2025,
+    "totalTerms": 8,
+    "totalRequire": 160,
+    "notes": [
+      "总学分 160，按「八、课程设置及进度计划表」逐门课加总：通识必修 44 + 通识选修 6 + 学科基础 21 + 专业核心 25 + 专业选修 34 + 集中实践 30 = 160。",
+      "原文「七（二）各学期教学环节学分分配表」把学分拆成 42 / 47 / 32 / 33，和「七（一）课程设置」表的 44 / 46 / 34 / 30 对不上（两版都合计 160）。本工具以逐门课程数据为准。",
+      "专业选修 34 学分 + 原文备注「必须选择一个模块课程」：这里按「四个模块里至少修完一个模块的全部课程」处理（智慧文旅 10 / 景区运营 12 / 旅游策划 8 / 旅游企业管理 10）。如果你们实际只要求模块内修满若干学分，把方案 JSON 里 choiceGroups 对应组的 require 改小即可。",
+      "通识选修 6 学分 = 泰山概论 2 + 大学语文 1 + 四史（含中华民族共同体概论）选 1 门 1 学分 + 习近平专题选 1 门 1 学分 + 综合素质课 1 学分。",
+      "综合素质课每学期开课表都在变，原文也没给固定课号，所以用占位课「综合素质课（任选）」代替：录成绩时把真实课名加 1 学分、模块选「通识选修课」就能算进去。",
+      "美育课程 2 学分在原文里写的是「见美育课程平台列表」，没有固定课号，因此按任选处理，不列入必修清单——记得实际要修满这 2 学分，模块门槛 44 会帮你卡住。",
+      "大学体育 E / F 是第 5、7 学期的体质测试指导，原文里学分为 0，已按 0 学分录入。",
+      "原文附表的「创新创业学分奖励」最多可折抵 10 学分专业选修；本工具不做折算，需要的话自己把折抵结果录成专业选修课程。",
+      "「大思政课」实践 2 学分来自思政课实践学分，已含在思政课 16 学分内，不重复计算，故未单列。"
+    ]
+  },
+  "modules": [
+    {
+      "id": "gen-req",
+      "name": "通识必修课",
+      "require": 44,
+      "free": false,
+      "courses": [
+        {
+          "code": "200310001",
+          "name": "形势与政策",
+          "credit": 2,
+          "terms": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "code": "200310002",
+          "name": "思想道德与法治",
+          "credit": 3,
+          "terms": [
+            1
+          ]
+        },
+        {
+          "code": "200310003",
+          "name": "中国近现代史纲要",
+          "credit": 3,
+          "terms": [
+            2
+          ]
+        },
+        {
+          "code": "200310004",
+          "name": "马克思主义基本原理",
+          "credit": 3,
+          "terms": [
+            3
+          ]
+        },
+        {
+          "code": "200310015",
+          "name": "毛泽东思想和中国特色社会主义理论体系概论",
+          "credit": 2,
+          "terms": [
+            4
+          ]
+        },
+        {
+          "code": "200310014",
+          "name": "习近平新时代中国特色社会主义思想概论",
+          "credit": 3,
+          "terms": [
+            4
+          ]
+        },
+        {
+          "code": "200910001",
+          "name": "大学英语IA",
+          "credit": 2,
+          "terms": [
+            1
+          ]
+        },
+        {
+          "code": "200910002",
+          "name": "大学英语IB",
+          "credit": 3,
+          "terms": [
+            2
+          ]
+        },
+        {
+          "code": "200910003",
+          "name": "大学英语IC",
+          "credit": 3,
+          "terms": [
+            3
+          ]
+        },
+        {
+          "code": "200910004",
+          "name": "大学英语ID",
+          "credit": 2,
+          "terms": [
+            4
+          ]
+        },
+        {
+          "code": "201110008",
+          "name": "大学体育A",
+          "credit": 1,
+          "terms": [
+            1
+          ]
+        },
+        {
+          "code": "201110002",
+          "name": "大学体育B",
+          "credit": 1,
+          "terms": [
+            2
+          ]
+        },
+        {
+          "code": "201110009",
+          "name": "大学体育C",
+          "credit": 1,
+          "terms": [
+            3
+          ]
+        },
+        {
+          "code": "201110004",
+          "name": "大学体育D",
+          "credit": 1,
+          "terms": [
+            4
+          ]
+        },
+        {
+          "code": "201110005",
+          "name": "大学体育E",
+          "credit": 0,
+          "required": false,
+          "terms": [
+            5
+          ]
+        },
+        {
+          "code": "201110006",
+          "name": "大学体育F",
+          "credit": 0,
+          "required": false,
+          "terms": [
+            7
+          ]
+        },
+        {
+          "code": "101510001",
+          "name": "人工智能导论",
+          "credit": 2,
+          "terms": [
+            1,
+            2
+          ]
+        },
+        {
+          "code": "101110002",
+          "name": "心理健康教育",
+          "credit": 2,
+          "terms": [
+            2
+          ]
+        },
+        {
+          "code": "101310003",
+          "name": "生涯规划",
+          "credit": 1,
+          "terms": [
+            2
+          ]
+        },
+        {
+          "code": "101310004",
+          "name": "就业指导",
+          "credit": 1,
+          "terms": [
+            6
+          ]
+        },
+        {
+          "code": "101110003",
+          "name": "军事理论",
+          "credit": 2,
+          "terms": [
+            1
+          ]
+        },
+        {
+          "code": "101810001",
+          "name": "大学生安全教育",
+          "credit": 1,
+          "terms": [
+            1
+          ]
+        },
+        {
+          "code": "100910009",
+          "name": "国家安全教育",
+          "credit": 1,
+          "terms": [
+            2
+          ]
+        },
+        {
+          "code": "101310002",
+          "name": "创新创业教育",
+          "credit": 2,
+          "terms": [
+            3
+          ]
+        },
+        {
+          "code": "MEIYU-2",
+          "name": "美育课程（见美育平台）",
+          "credit": 2,
+          "required": false,
+          "terms": [
+            3,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gen-el",
+      "name": "通识选修课",
+      "require": 6,
+      "free": false,
+      "courses": [
+        {
+          "code": "103210002",
+          "name": "泰山概论",
+          "credit": 2,
+          "terms": [
+            2
+          ]
+        },
+        {
+          "code": "200210004",
+          "name": "大学语文",
+          "credit": 1,
+          "terms": [
+            1
+          ]
+        },
+        {
+          "code": "200310016",
+          "name": "中国共产党历史",
+          "credit": 1,
+          "required": false,
+          "terms": [
+            3
+          ]
+        },
+        {
+          "code": "200310017",
+          "name": "改革开放史",
+          "credit": 1,
+          "required": false,
+          "terms": [
+            3
+          ]
+        },
+        {
+          "code": "200310018",
+          "name": "新中国史",
+          "credit": 1,
+          "required": false,
+          "terms": [
+            3
+          ]
+        },
+        {
+          "code": "200310019",
+          "name": "社会主义发展史",
+          "credit": 1,
+          "required": false,
+          "terms": [
+            3
+          ]
+        },
+        {
+          "code": "200310028",
+          "name": "中华民族共同体概论",
+          "credit": 1,
+          "required": false,
+          "terms": [
+            3
+          ]
+        },
+        {
+          "code": "200310020-1",
+          "name": "习近平经济思想",
+          "credit": 1,
+          "required": false,
+          "terms": [
+            4
+          ]
+        },
+        {
+          "code": "200310020-2",
+          "name": "习近平法治思想",
+          "credit": 1,
+          "required": false,
+          "terms": [
+            4
+          ]
+        },
+        {
+          "code": "200310020-7",
+          "name": "习近平文化思想",
+          "credit": 1,
+          "required": false,
+          "terms": [
+            4
+          ]
+        },
+        {
+          "code": "200310020-3",
+          "name": "习近平生态文明思想",
+          "credit": 1,
+          "required": false,
+          "terms": [
+            4
+          ]
+        },
+        {
+          "code": "200310020-4",
+          "name": "习近平强军思想",
+          "credit": 1,
+          "required": false,
+          "terms": [
+            4
+          ]
+        },
+        {
+          "code": "200310020-5",
+          "name": "习近平外交思想",
+          "credit": 1,
+          "required": false,
+          "terms": [
+            4
+          ]
+        },
+        {
+          "code": "200310020-6",
+          "name": "习近平关于教育的重要论述",
+          "credit": 1,
+          "required": false,
+          "terms": [
+            4
+          ]
+        },
+        {
+          "code": "TS-SUZHI",
+          "name": "综合素质课（任选）",
+          "credit": 1,
+          "required": false,
+          "terms": [
+            2
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "name": "四史 / 共同体（选 1 门）",
+          "require": 1,
+          "codes": [
+            "200310016",
+            "200310017",
+            "200310018",
+            "200310019",
+            "200310028"
+          ]
+        },
+        {
+          "name": "习近平专题（选 1 门）",
+          "require": 1,
+          "codes": [
+            "200310020-1",
+            "200310020-2",
+            "200310020-3",
+            "200310020-4",
+            "200310020-5",
+            "200310020-6",
+            "200310020-7"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "base",
+      "name": "学科基础课程",
+      "require": 21,
+      "free": false,
+      "courses": [
+        {
+          "code": "200520005",
+          "name": "高等数学IIIA",
+          "credit": 4.5,
+          "terms": [
+            1
+          ]
+        },
+        {
+          "code": "200520006",
+          "name": "高等数学IIIB",
+          "credit": 3.5,
+          "terms": [
+            2
+          ]
+        },
+        {
+          "code": "200520008",
+          "name": "线性代数",
+          "credit": 2,
+          "terms": [
+            2
+          ]
+        },
+        {
+          "code": "201021228",
+          "name": "管理学",
+          "credit": 3,
+          "terms": [
+            1
+          ]
+        },
+        {
+          "code": "201021201",
+          "name": "微观经济学",
+          "credit": 3,
+          "terms": [
+            2
+          ]
+        },
+        {
+          "code": "201021003",
+          "name": "宏观经济学",
+          "credit": 2,
+          "terms": [
+            3
+          ]
+        },
+        {
+          "code": "201021122",
+          "name": "基础会计学",
+          "credit": 3,
+          "terms": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "core",
+      "name": "专业核心课程",
+      "require": 25,
+      "free": false,
+      "courses": [
+        {
+          "code": "201021204",
+          "name": "旅游学概论",
+          "credit": 2,
+          "terms": [
+            1
+          ]
+        },
+        {
+          "code": "201021008",
+          "name": "旅游接待业",
+          "credit": 2,
+          "terms": [
+            2
+          ]
+        },
+        {
+          "code": "201021124",
+          "name": "旅游消费者行为学",
+          "credit": 2,
+          "terms": [
+            2
+          ]
+        },
+        {
+          "code": "201021205",
+          "name": "旅游经济学",
+          "credit": 3,
+          "terms": [
+            3
+          ]
+        },
+        {
+          "code": "201021229",
+          "name": "旅游目的地管理",
+          "credit": 2,
+          "terms": [
+            4
+          ]
+        },
+        {
+          "code": "201021218",
+          "name": "旅游信息管理与技术",
+          "credit": 2,
+          "terms": [
+            4
+          ]
+        },
+        {
+          "code": "201021223",
+          "name": "旅游法规",
+          "credit": 2,
+          "terms": [
+            6
+          ]
+        },
+        {
+          "code": "201021094",
+          "name": "旅游市场营销学",
+          "credit": 3,
+          "terms": [
+            6
+          ]
+        },
+        {
+          "code": "201021074",
+          "name": "旅游统计学",
+          "credit": 3,
+          "terms": [
+            6
+          ]
+        },
+        {
+          "code": "201021202",
+          "name": "旅游企业财务管理",
+          "credit": 2,
+          "terms": [
+            7
+          ]
+        },
+        {
+          "code": "201021011",
+          "name": "旅游规划与开发",
+          "credit": 2,
+          "terms": [
+            7
+          ]
+        }
+      ]
+    },
+    {
+      "id": "elective",
+      "name": "专业选修课",
+      "require": 34,
+      "free": false,
+      "courses": [
+        {
+          "code": "201021023",
+          "name": "旅游礼仪",
+          "credit": 2,
+          "required": false,
+          "terms": [
+            1
+          ]
+        },
+        {
+          "code": "201020001",
+          "name": "旅游资源概论",
+          "credit": 2,
+          "required": false,
+          "terms": [
+            1
+          ]
+        },
+        {
+          "code": "201021047",
+          "name": "会展概论",
+          "credit": 2,
+          "required": false,
+          "terms": [
+            2
+          ]
+        },
+        {
+          "code": "201021206",
+          "name": "基础写作",
+          "credit": 2,
+          "required": false,
+          "terms": [
+            4
+          ]
+        },
+        {
+          "code": "201021024",
+          "name": "Python程序设计基础",
+          "credit": 2,
+          "required": false,
+          "terms": [
+            2
+          ]
+        },
+        {
+          "code": "201021207",
+          "name": "旅游智能思维导论",
+          "credit": 2,
+          "required": false,
+          "terms": [
+            3
+          ]
+        },
+        {
+          "code": "201021080",
+          "name": "大数据分析与可视化",
+          "credit": 2,
+          "required": false,
+          "terms": [
+            4
+          ]
+        },
+        {
+          "code": "201021059",
+          "name": "景区数字化运营",
+          "credit": 2,
+          "required": false,
+          "terms": [
+            3,
+            4
+          ]
+        },
+        {
+          "code": "201021079",
+          "name": "OTA平台运营与数据分析",
+          "credit": 2,
+          "required": false,
+          "terms": [
+            6
+          ]
+        },
+        {
+          "code": "201021017",
+          "name": "旅游景区管理",
+          "credit": 2,
+          "required": false,
+          "terms": [
+            3
+          ]
+        },
+        {
+          "code": "201021224",
+          "name": "旅游策划实务",
+          "credit": 2,
+          "required": false,
+          "terms": [
+            4
+          ]
+        },
+        {
+          "code": "201021208",
+          "name": "旅游景区标准化理论与实践",
+          "credit": 2,
+          "required": false,
+          "terms": [
+            4
+          ]
+        },
+        {
+          "code": "201021061",
+          "name": "新媒体运营与营销",
+          "credit": 2,
+          "required": false,
+          "terms": [
+            6
+          ]
+        },
+        {
+          "code": "201021209",
+          "name": "旅游线路设计",
+          "credit": 2,
+          "required": false,
+          "terms": [
+            2
+          ]
+        },
+        {
+          "code": "201021117",
+          "name": "研学旅游策划",
+          "credit": 2,
+          "required": false,
+          "terms": [
+            3
+          ]
+        },
+        {
+          "code": "201021219",
+          "name": "市场调查与预测",
+          "credit": 2,
+          "required": false,
+          "terms": [
+            3
+          ]
+        },
+        {
+          "code": "201021163",
+          "name": "节事活动策划与管理",
+          "credit": 2,
+          "required": false,
+          "terms": [
+            5
+          ]
+        },
+        {
+          "code": "201021220",
+          "name": "酒店管理概论",
+          "credit": 2,
+          "required": false,
+          "terms": [
+            3
+          ]
+        },
+        {
+          "code": "201021034",
+          "name": "企业战略管理",
+          "credit": 2,
+          "required": false,
+          "terms": [
+            3
+          ]
+        },
+        {
+          "code": "201021226",
+          "name": "旅行服务与管理",
+          "credit": 2,
+          "required": false,
+          "terms": [
+            4
+          ]
+        },
+        {
+          "code": "201021015",
+          "name": "旅游人力资源管理",
+          "credit": 2,
+          "required": false,
+          "terms": [
+            4
+          ]
+        },
+        {
+          "code": "201021104",
+          "name": "旅游企业收益管理",
+          "credit": 2,
+          "required": false,
+          "terms": [
+            6
+          ]
+        },
+        {
+          "code": "201021040",
+          "name": "导游实务",
+          "credit": 2,
+          "required": false,
+          "terms": [
+            2
+          ]
+        },
+        {
+          "code": "201021041",
+          "name": "酒吧运行与管理",
+          "credit": 2,
+          "required": false,
+          "terms": [
+            3
+          ]
+        },
+        {
+          "code": "201021029",
+          "name": "茶文化与茶艺",
+          "credit": 2,
+          "required": false,
+          "terms": [
+            3
+          ]
+        },
+        {
+          "code": "201021210",
+          "name": "餐饮管理",
+          "credit": 2,
+          "required": false,
+          "terms": [
+            4
+          ]
+        },
+        {
+          "code": "201021211",
+          "name": "前厅与客房管理",
+          "credit": 2,
+          "required": false,
+          "terms": [
+            4
+          ]
+        },
+        {
+          "code": "201021131",
+          "name": "旅游业概论（双语）",
+          "credit": 2,
+          "required": false,
+          "terms": [
+            3
+          ]
+        },
+        {
+          "code": "201021212",
+          "name": "酒店情景英语",
+          "credit": 2,
+          "required": false,
+          "terms": [
+            4
+          ]
+        },
+        {
+          "code": "201021213",
+          "name": "导游英语",
+          "credit": 2,
+          "required": false,
+          "terms": [
+            6
+          ]
+        },
+        {
+          "code": "201021214",
+          "name": "商务沟通（双语）",
+          "credit": 2,
+          "required": false,
+          "terms": [
+            7
+          ]
+        },
+        {
+          "code": "201021222",
+          "name": "专业导引",
+          "credit": 1,
+          "required": false,
+          "terms": [
+            2
+          ]
+        },
+        {
+          "code": "201021072",
+          "name": "旅游地理学",
+          "credit": 2,
+          "required": false,
+          "terms": [
+            3
+          ]
+        },
+        {
+          "code": "201021225",
+          "name": "Excel企业级应用及自动化",
+          "credit": 2,
+          "required": false,
+          "terms": [
+            2
+          ]
+        },
+        {
+          "code": "201021227",
+          "name": "中国旅游文化",
+          "credit": 2,
+          "required": false,
+          "terms": [
+            3
+          ]
+        },
+        {
+          "code": "200520009",
+          "name": "概率论与数理统计",
+          "credit": 3,
+          "required": false,
+          "terms": [
+            3
+          ]
+        },
+        {
+          "code": "201021118",
+          "name": "低碳旅游",
+          "credit": 2,
+          "required": false,
+          "terms": [
+            4
+          ]
+        },
+        {
+          "code": "201021137",
+          "name": "文案写作",
+          "credit": 2,
+          "required": false,
+          "terms": [
+            4
+          ]
+        },
+        {
+          "code": "201021105",
+          "name": "遗产旅游",
+          "credit": 2,
+          "required": false,
+          "terms": [
+            6
+          ]
+        },
+        {
+          "code": "201021221",
+          "name": "旅游景观设计",
+          "credit": 2,
+          "required": false,
+          "terms": [
+            6
+          ]
+        },
+        {
+          "code": "201021031",
+          "name": "旅游研究方法",
+          "credit": 2,
+          "required": false,
+          "terms": [
+            6
+          ]
+        },
+        {
+          "code": "201021046",
+          "name": "生态旅游",
+          "credit": 2,
+          "required": false,
+          "terms": [
+            6
+          ]
+        },
+        {
+          "code": "201021101",
+          "name": "乡村旅游",
+          "credit": 2,
+          "required": false,
+          "terms": [
+            7
+          ]
+        },
+        {
+          "code": "201021026",
+          "name": "旅游前沿问题讲座",
+          "credit": 1,
+          "required": false,
+          "terms": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "code": "201021035",
+          "name": "旅游电子商务",
+          "credit": 2,
+          "required": false,
+          "terms": [
+            7
+          ]
+        },
+        {
+          "code": "201021130",
+          "name": "人文地理学概论",
+          "credit": 2,
+          "required": false,
+          "terms": [
+            3
+          ]
+        },
+        {
+          "code": "201021217",
+          "name": "自然地理学",
+          "credit": 2,
+          "required": false,
+          "terms": [
+            5
+          ]
+        }
+      ],
+      "choiceGroups": [
+        {
+          "name": "智慧文旅模块",
+          "require": 10,
+          "codes": [
+            "201021024",
+            "201021207",
+            "201021080",
+            "201021059",
+            "201021079"
+          ]
+        },
+        {
+          "name": "景区运营与管理模块",
+          "require": 12,
+          "codes": [
+            "201021017",
+            "201021059",
+            "201021224",
+            "201021208",
+            "201021061",
+            "201021209"
+          ]
+        },
+        {
+          "name": "旅游策划模块",
+          "require": 8,
+          "codes": [
+            "201021117",
+            "201021219",
+            "201021163",
+            "201021224"
+          ]
+        },
+        {
+          "name": "旅游企业管理模块",
+          "require": 10,
+          "codes": [
+            "201021220",
+            "201021034",
+            "201021226",
+            "201021015",
+            "201021104"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice",
+      "name": "集中实践",
+      "require": 30,
+      "free": false,
+      "courses": [
+        {
+          "code": "101150002",
+          "name": "军事训练",
+          "credit": 2,
+          "terms": [
+            1
+          ]
+        },
+        {
+          "code": "201050050",
+          "name": "劳动教育",
+          "credit": 1,
+          "terms": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "code": "200951052",
+          "name": "旅游资源考察",
+          "credit": 1,
+          "terms": [
+            2
+          ]
+        },
+        {
+          "code": "200951055",
+          "name": "旅游职业技能训练1",
+          "credit": 2,
+          "terms": [
+            2
+          ]
+        },
+        {
+          "code": "200951056",
+          "name": "旅游职业技能训练2",
+          "credit": 2,
+          "terms": [
+            3
+          ]
+        },
+        {
+          "code": "200951057",
+          "name": "旅游职业技能训练3",
+          "credit": 2,
+          "terms": [
+            4
+          ]
+        },
+        {
+          "code": "200951053",
+          "name": "专业实习",
+          "credit": 12,
+          "terms": [
+            5
+          ]
+        },
+        {
+          "code": "200951054",
+          "name": "毕业论文（设计）",
+          "credit": 8,
+          "terms": [
+            8
+          ]
+        }
+      ]
+    }
+  ]
+}

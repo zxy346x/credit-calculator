@@ -1,0 +1,2000 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>毕业学分计算器</title>
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#ffffff; --line:#e3e6eb; --ink:#1b1f27; --ink2:#5b6472; --ink3:#8a93a1;
+    --blue:#2563eb; --blue-soft:#eaf0ff; --green:#16a34a; --green-soft:#e9f7ef;
+    --amber:#d97706; --amber-soft:#fdf3e3; --red:#dc2626; --red-soft:#fdecec;
+    --radius:12px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink); font-size:14px; line-height:1.6;
+    font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:24px 20px 80px}
+
+  /* ---------- header ---------- */
+  header.top{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;justify-content:space-between;margin-bottom:20px}
+  .brand h1{font-size:22px;margin:0 0 4px;letter-spacing:.3px}
+  .brand .sub{color:var(--ink2);font-size:13px}
+  .brand .sub b{color:var(--ink);font-weight:600}
+  /* 校名自己填 */
+  .school-in{
+    font:inherit; font-weight:600; color:var(--ink); background:transparent;
+    border:none; border-bottom:1px dashed #c9cdd6; border-radius:0;
+    padding:0 2px 1px; width:6em; text-align:left;
+  }
+  .school-in:hover{border-bottom-color:var(--blue)}
+  .school-in:focus{outline:none;border-bottom:1px solid var(--blue);background:#fff}
+  .school-in::placeholder{font-weight:400;font-size:12px;color:var(--ink3)}
+  /* 没方案时的引导 */
+  .hide{display:none !important}
+  .empty-plan .panel-body{padding:2px 2px 4px}
+  .empty-plan p{margin:0 0 8px;font-size:13.5px;color:var(--ink2);line-height:1.75}
+  .empty-plan ol{margin:0 0 10px;padding-left:20px}
+  .empty-plan li{font-size:13.5px;line-height:1.9;color:var(--ink2)}
+  .empty-plan code{background:#f1f3f6;padding:1px 5px;border-radius:4px;font-size:12px}
+  .actions{display:flex;flex-wrap:wrap;gap:8px}
+  button,.btn{
+    font:inherit;font-size:13px;padding:7px 13px;border-radius:9px;cursor:pointer;
+    border:1px solid var(--line);background:var(--card);color:var(--ink);
+    transition:.15s ease; display:inline-flex;align-items:center;gap:6px; white-space:nowrap;
+  }
+  button:hover,.btn:hover{border-color:#c9ced7;background:#fafbfc}
+  button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+  button.primary:hover{background:#1d4fd8;border-color:#1d4fd8}
+  button.ghost{color:var(--ink2);background:transparent}
+  button.ghost:hover{color:var(--red);border-color:#f0c9c9;background:var(--red-soft)}
+
+  /* ---------- cards ---------- */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+  .card .k{font-size:12px;color:var(--ink2);margin-bottom:2px}
+  .card .v{font-size:26px;font-weight:650;letter-spacing:-.5px;line-height:1.25}
+  .card .v small{font-size:13px;font-weight:500;color:var(--ink3);margin-left:2px}
+  .card .note{font-size:12px;color:var(--ink3);margin-top:2px}
+  .progress{height:8px;border-radius:99px;background:#eceef2;overflow:hidden;margin-top:10px}
+  .progress > i{display:block;height:100%;border-radius:99px;background:var(--blue);transition:width .3s ease}
+  .progress.ok > i{background:var(--green)}
+  .progress.warn > i{background:var(--amber)}
+
+  /* ---------- panel ---------- */
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:16px;overflow:hidden}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;border-bottom:1px solid var(--line)}
+  .panel-head h2{font-size:14px;margin:0;font-weight:650;letter-spacing:.2px}
+  .hint{font-size:12px;color:var(--ink3)}
+  .panel-body{padding:16px}
+
+  /* ---------- modules ---------- */
+  .modules{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;padding:16px}
+  .m{border:1px solid var(--line);border-radius:10px;padding:12px 13px;background:#fff;transition:.15s}
+  .m:hover{border-color:#cfd5df}
+  .m.done{border-color:#bfe3cc;background:var(--green-soft)}
+  .m-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .m-name{font-weight:600;font-size:13.5px}
+  .m-num{font-variant-numeric:tabular-nums;font-size:13px;color:var(--ink2);white-space:nowrap}
+  .m-num b{color:var(--ink);font-size:15px}
+  .m-bar{height:6px;border-radius:99px;background:#eceef2;overflow:hidden;margin:8px 0 7px}
+  .m-bar > i{display:block;height:100%;border-radius:99px;background:var(--blue)}
+  .m.done .m-bar > i{background:var(--green)}
+  .m-tags{display:flex;flex-wrap:wrap;gap:5px}
+  .tag{font-size:11.5px;padding:2px 7px;border-radius:6px;background:#f1f3f6;color:var(--ink2);white-space:nowrap}
+  .tag.red{background:var(--red-soft);color:var(--red)}
+  .tag.amber{background:var(--amber-soft);color:var(--amber)}
+  .tag.green{background:var(--green-soft);color:var(--green)}
+  .tag.blue{background:var(--blue-soft);color:var(--blue)}
+  .m-sub{font-size:11.5px;color:var(--ink3);margin-top:7px}
+  .m-groups{margin-top:9px;padding-top:9px;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:5px 8px;align-items:center}
+  .m-gtag{font-size:11.5px;padding:1px 7px;border-radius:6px;background:#f2f4f7;color:var(--ink2)}
+  .m-gtag.ok{background:var(--green-soft);color:var(--green)}
+  .m-gtag.no{background:#f2f4f7;color:var(--ink3)}
+  .m-gsep{font-size:11.5px;color:var(--ink3);margin-right:2px}
+  .notes{font-size:12.5px;line-height:1.85;color:var(--ink2)}
+  .notes li{margin-bottom:5px}
+  .notes ol{padding-left:20px;margin:0}
+
+  /* ---------- gap list ---------- */
+  .gap-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;padding:16px}
+  .gap{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;border:1px solid #f3dede;background:var(--red-soft);border-radius:9px;padding:8px 11px;font-size:13px}
+  .gap .gname{font-weight:550;flex:1;min-width:0;word-break:break-word}
+  .gap .gmeta{font-size:11.5px;color:var(--ink3);font-variant-numeric:tabular-nums;white-space:nowrap;flex:none;padding-top:1px}
+  .empty{padding:18px 16px;color:var(--ink3);font-size:13px;text-align:center}
+
+  /* ---------- table ---------- */
+  .table-wrap{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-size:13px;min-width:720px}
+  th{text-align:left;font-weight:600;color:var(--ink2);font-size:12px;padding:9px 10px;border-bottom:1px solid var(--line);background:#fafbfc;white-space:nowrap}
+  td{padding:6px 10px;border-bottom:1px solid #f0f2f5;vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:#fbfcfd}
+  input[type=text],input[type=number],select{
+    font:inherit;font-size:13px;padding:5px 8px;border:1px solid transparent;border-radius:7px;
+    background:transparent;color:var(--ink);width:100%;min-width:0;
+  }
+  input[type=text]:hover,input[type=number]:hover,select:hover{border-color:var(--line);background:#fff}
+  input[type=text]:focus,input[type=number]:focus,select:focus{outline:none;border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+  input.code{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--ink2)}
+  input.credit{width:64px;text-align:right;font-variant-numeric:tabular-nums}
+  td.c{text-align:center}
+  .row-del{border:none;background:transparent;color:var(--ink3);padding:3px 7px;font-size:15px;line-height:1;border-radius:6px}
+  .row-del:hover{color:var(--red);background:var(--red-soft);border:none}
+  .matched{width:16px;text-align:center;color:var(--green);font-size:12px}
+  .unmatched{width:16px;text-align:center;color:#c9ced7;font-size:12px}
+
+  /* ---------- modal ---------- */
+  .mask{position:fixed;inset:0;background:rgba(20,24,32,.45);display:none;align-items:center;justify-content:center;padding:24px;z-index:50}
+  .mask.show{display:flex}
+  .modal{background:var(--card);border-radius:14px;width:min(760px,100%);max-height:88vh;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+  .modal h3{margin:0;padding:16px 18px;font-size:15px;border-bottom:1px solid var(--line)}
+  .modal .body{padding:16px 18px;overflow:auto}
+  .modal .foot{padding:12px 18px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
+  .modal textarea{
+    width:100%;height:340px;font-family:ui-monospace,Consolas,monospace;font-size:12px;line-height:1.55;
+    padding:12px;border:1px solid var(--line);border-radius:9px;resize:vertical;background:#fafbfc;color:var(--ink);
+  }
+  .modal textarea:focus{outline:none;border-color:var(--blue);background:#fff}
+  .modal .hint{margin-bottom:10px;display:block;line-height:1.7}
+  .modal .err{color:var(--red);font-size:12.5px;margin-top:8px;display:none}
+  .modal .err.show{display:block}
+
+  /* 使用说明弹窗 */
+  .modal.doc{width:min(880px,100%)}
+  .doc h4{margin:20px 0 8px;font-size:14px;color:var(--ink)}
+  .doc h4:first-child{margin-top:0}
+  .doc p,.doc li{font-size:13px;line-height:1.78;color:var(--ink2);margin:0}
+  .doc ol,.doc ul{margin:6px 0 0 19px;padding:0}
+  .doc li{margin:3px 0}
+  .doc code{background:#f1f3f6;padding:1px 5px;border-radius:4px;font-size:12px;color:var(--ink)}
+  .doc table{width:100%;border-collapse:collapse;margin:8px 0 2px;font-size:12.5px}
+  .doc th,.doc td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top;line-height:1.65}
+  .doc th{font-weight:600;color:var(--ink3);background:#fafbfc;white-space:nowrap}
+  .doc td:first-child{white-space:nowrap;color:var(--ink)}
+  .doc b{color:var(--ink)}
+  .doc .note-line{margin-top:10px;padding:9px 12px;background:var(--blue-soft);border-radius:8px;font-size:12.5px;color:var(--blue)}
+
+  footer{text-align:center;color:var(--ink3);font-size:12px;padding:20px 0 0}
+  @media (max-width:640px){
+    .wrap{padding:18px 14px 60px}
+    .cards{grid-template-columns:repeat(2,1fr)}
+    .card .v{font-size:21px}
+  }
+
+  /* ---- 方案条 ---- */
+  .planbar{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:10px 14px;margin-bottom:14px}
+  .pb-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .pb-label{font-size:12.5px;color:var(--ink3);white-space:nowrap}
+  .mini-select{font-size:13px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;
+    background:#fff;color:var(--ink);max-width:100%}
+  .mini-select.wide{min-width:280px;flex:0 1 380px}
+  .mini-label{font-size:12.5px;color:var(--ink3);display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .pb-tip{font-size:12px;color:var(--ink3);margin-left:auto}
+
+  /* ---- 教务对账 ---- */
+  .recon{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:13px;
+    background:var(--blue-soft);border:1px solid #d8e3ff;border-radius:11px;padding:10px 14px;margin-bottom:14px}
+  .recon input{width:104px;font-size:13px;padding:5px 8px;border:1px solid #c9d7f8;border-radius:8px;color:var(--ink)}
+  .recon-out{font-size:12.5px;color:var(--ink2)}
+
+  /* ---- 来不来得及 ---- */
+  .risk-badge{font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:99px;margin-left:7px;vertical-align:2px}
+  .risk-badge.ok{background:var(--green-soft);color:var(--green)}
+  .risk-badge.watch{background:var(--amber-soft);color:var(--amber)}
+  .risk-badge.mid{background:var(--amber-soft);color:var(--amber)}
+  .risk-badge.high{background:var(--red-soft);color:var(--red)}
+  .risk-row{display:flex;gap:10px;align-items:baseline;border-radius:9px;padding:8px 11px;
+    font-size:13px;margin-bottom:7px;border:1px solid var(--line);background:#fcfcfd}
+  .risk-row.lost{border-color:#f0c9c9;background:var(--red-soft)}
+  .risk-row.last{border-color:#f3d9b3;background:var(--amber-soft)}
+  .risk-row.soon{border-color:#ece5cd;background:#fdfaf0}
+  .risk-row .rtitle{font-weight:600}
+  .risk-row .rsub{color:var(--ink3);font-size:12px}
+  .risk-row .rwhy{margin-left:auto;text-align:right;font-size:12px;white-space:nowrap;color:var(--ink2)}
+  .loadbar{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--ink2);
+    margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);flex-wrap:wrap}
+  .loadbar .bar{flex:1;min-width:110px;height:7px;border-radius:99px;background:#eceff3;overflow:hidden}
+  .loadbar .bar > i{display:block;height:100%;border-radius:99px;background:var(--green)}
+  .loadbar .bar.mid > i{background:var(--amber)}
+  .loadbar .bar.high > i{background:var(--red)}
+  .risk-empty{color:var(--green);font-size:13px;display:flex;gap:8px;align-items:center}
+  .risk-sub{font-size:12.5px;color:var(--ink3);margin:2px 0 8px}
+  .risk-sec{margin-bottom:12px}
+  .risk-sec-head{display:flex;align-items:baseline;gap:8px;font-size:13px;font-weight:600;margin-bottom:6px}
+  .risk-sec-head .risk-count{font-weight:400;font-size:12px;color:var(--ink3)}
+  .risk-sec.lost .risk-sec-head{color:var(--red)}
+  .risk-sec.last .risk-sec-head{color:var(--amber)}
+  .risk-more{font-size:12px;color:var(--ink3);padding:2px 11px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <h1>毕业学分计算器</h1>
+      <div class="sub" id="planMeta"><input id="schoolInput" class="school-in" maxlength="24"
+        spellcheck="false" autocomplete="off" placeholder="点这里填校名" aria-label="学校名称"
+        title="点一下就能改，改完自动保存"><span id="planMetaRest">加载中…</span></div>
+    </div>
+    <div class="actions">
+      <button id="btnAdd" class="primary">＋ 添加课程</button>
+      <button id="btnBatch">批量粘贴</button>
+      <button id="btnPlan">编辑培养方案</button>
+      <button id="btnExport">导出备份</button>
+      <label class="btn">导入备份<input type="file" id="fileImport" accept=".json,application/json" hidden></label>
+      <button id="btnHelp" class="ghost">使用说明</button>
+      <button id="btnClean" class="ghost">清空成绩</button>
+    </div>
+  </header>
+
+  <section class="planbar">
+    <div class="pb-row">
+      <span class="pb-label">培养方案</span>
+      <select id="planSelect" class="mini-select wide"></select>
+      <button id="btnImportPlan" class="ghost">导入方案文件</button>
+      <button id="btnShare" class="ghost">复制分享链接</button>
+      <label class="mini-label">当前学期<select id="termSelect" class="mini-select"></select></label>
+      <span class="pb-tip" id="planTip"></span>
+    </div>
+  </section>
+
+  <section class="cards" id="cards"></section>
+
+  <section class="recon" id="recon">
+    <label>教务系统里显示「已获学分」
+      <input id="reconInput" type="number" step="0.5" placeholder="例如 54">
+    </label>
+    <span class="recon-out" id="reconOut">填一下，帮你看两边差多少</span>
+  </section>
+
+  <section class="panel empty-plan" id="emptyPlan" hidden>
+    <div class="panel-head"><h2>还没有培养方案</h2></div>
+    <div class="panel-body">
+      <p>这个计算器不带任何学校的培养方案 —— 方案得你自己给一份。</p>
+      <ol>
+        <li>点上面的 <b>「导入方案文件」</b>，选一份方案 JSON（同学发你的，或者照 <code>data/plans/_template.json</code> 自己填的）。</li>
+        <li>也可以先在下拉框里翻翻 —— 别人已经放进 <code>data/plans/</code> 的学校会列在那里。</li>
+        <li>都没有？照 <b>《上传方案指南.md》</b> 花十分钟做一份传上来，你们全班以后都能用。</li>
+      </ol>
+      <p class="hint">方案里就是「有哪些模块、每个模块要多少学分、有哪些课、哪学期开」—— 不含你的成绩，别人看不到你修了什么。</p>
+    </div>
+  </section>
+
+  <section class="panel" id="riskPanel">
+    <div class="panel-head">
+      <h2>来不来得及<span class="risk-badge ok" id="riskBadge">—</span></h2>
+      <span class="hint" id="riskHint"></span>
+    </div>
+    <div class="panel-body" id="riskBody"></div>
+  </section>
+
+  <section class="panel" id="modPanel">
+    <div class="panel-head">
+      <h2>模块完成度</h2>
+      <span class="hint" id="moduleHint"></span>
+    </div>
+    <div class="modules" id="modules"></div>
+  </section>
+
+  <section class="panel" id="gapPanel">
+    <div class="panel-head">
+      <h2>还没修的必修课</h2>
+      <span class="hint" id="gapHint"></span>
+    </div>
+    <div id="gapList"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>我的成绩</h2>
+      <span class="hint">课名打出来后会自动带出学分和模块；对不上就手动选模块</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:26px"></th>
+            <th style="width:110px">课号</th>
+            <th>课程名称</th>
+            <th style="width:76px">学分</th>
+            <th style="width:126px">状态</th>
+            <th style="width:190px">归属模块</th>
+            <th style="width:44px"></th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div id="tableEmpty" class="empty" style="display:none">还没有课程，点右上角「＋ 添加课程」开始录入，或
+      <button id="btnDemo" class="ghost" style="margin-left:4px">载入示例成绩看效果</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>这套方案的规则备注</h2>
+      <span class="hint">原文里没写清、我按最常见的读法处理的地方</span>
+    </div>
+    <div class="panel-body"><div class="notes" id="planNotes"></div></div>
+  </section>
+
+  <footer>数据只存在你这台电脑的浏览器里 · 换电脑请用「导出备份」</footer>
+</div>
+
+<!-- 培养方案编辑器 -->
+<div class="mask" id="maskPlan">
+  <div class="modal">
+    <h3>编辑培养方案（JSON）</h3>
+    <div class="body">
+      <span class="hint">
+        这是你这个专业毕业要求的全部数据。<b>不用你自己写</b>——把培养方案原文发给 AI，让它按这个格式生成，整段粘进来保存即可。<br>
+        结构：<code>meta</code>（学校/专业/年份/毕业总学分） + <code>modules[]</code>（每个模块：名称、要求学分、必修课清单、是否任选）。
+      </span>
+      <textarea id="planText" spellcheck="false"></textarea>
+      <div class="err" id="planErr"></div>
+    </div>
+    <div class="foot">
+      <button id="planCancel">取消</button>
+      <button id="planSave" class="primary">保存方案</button>
+    </div>
+  </div>
+</div>
+
+<!-- 批量粘贴 -->
+<div class="mask" id="maskBatch">
+  <div class="modal">
+    <h3>粘贴成绩（教务系统整页复制也行）</h3>
+    <div class="body">
+      <span class="hint">
+        <b>最省事的用法：</b>打开教务系统「成绩查询」，全选整页（Ctrl+A）→ 复制 → 粘到下面。<br>
+        认得教务系统直接导出的这种：<code>2 [101110003]军事理论 2.0 36 … 初修取得 94.0</code>
+        —— 序号、课程号、学分、学时、成绩分开读，几门挤在一行也能拆开。<br>
+        带了「课程名称 / 学分 / 成绩」表头的表格会自动认列；再不然就按<b>一行一门课</b>读：<br>
+        <code>高等数学A(上) 5 通过</code> · <code>M101 数据结构 4</code> · <code>操作系统 4 在修</code><br>
+        成绩 ≥60 或写「通过/合格/优秀」算已修；&lt;60 或「不及格」算挂科，会提醒你重修。
+      </span>
+      <textarea id="batchText" style="height:260px" spellcheck="false" placeholder="课程名称&#9;学分&#9;成绩&#10;旅游学概论&#9;3&#9;88&#10;高等数学III(A)&#9;4&#9;76&#10;旅游市场营销学&#9;3&#9;在修"></textarea>
+    </div>
+    <div class="foot">
+      <button id="batchCancel">取消</button>
+      <button id="batchSave" class="primary">追加到成绩表</button>
+    </div>
+  </div>
+</div>
+
+<!-- 使用说明 -->
+<div class="mask" id="maskHelp">
+  <div class="modal doc">
+    <h3>使用说明</h3>
+    <div class="body">
+
+      <h4>三步就够</h4>
+      <ol>
+        <li><b>选对方案</b>：顶上「培养方案」下拉框，选你的学校 + 专业 + 入学年级。没有你那份就点「导入方案文件」，或者找班长要。</li>
+        <li><b>导成绩</b>：点「批量粘贴」→ 打开教务系统「成绩查询」→ <code>Ctrl+A</code> 全选、<code>Ctrl+C</code> 复制 → 粘进去 → 点「追加到成绩表」。</li>
+        <li><b>看差额</b>：最上面四个数字就是结论。往下是模块卡，缺的课直接写在卡上（<code>缺：旅游学概论、旅游接待业…</code>）；再往下「还没修的必修课」把每一门都列出来了。</li>
+      </ol>
+      <div class="note-line">页头那行小字的最前面<b>是可以点的</b>：点一下就能打上你们学校的名字（比如「泰山学院」），改完自动保存，只影响显示、不影响任何计算。</div>
+
+      <h4>四个数字分别是什么</h4>
+      <table>
+        <tr><th>已修学分（不含在修）</th><td>只算<b>成绩 ≥60 或写着「通过/合格/优秀」</b>的课。这一格应该和教务系统里的「已获学分」基本一致。</td></tr>
+        <tr><th>离毕业还差</th><td>毕业总要求 − 已修学分。下面那行小字是<b>把在修的也算进去之后</b>的差额，两个数别混。</td></tr>
+        <tr><th>未满足的模块</th><td>六个模块里有几个还没达标，下面列出是哪几个。<b>这个数比"总学分差多少"更值得盯。</b></td></tr>
+        <tr><th>还没修的必修课</th><td>还有几门必修课没修、合计多少学分。有挂科的会再补一句「另有 N 门挂科待重修」。</td></tr>
+      </table>
+      <p class="note-line">「教务系统里显示『已获学分』」这一栏是给你对账用的：填进去，本页会告诉你两边差多少 —— 只有「一致 / 教务比你多 / 教务比你少」三种结果。不一致说明要么有课没录进来，要么学校算的口径和培养方案不一样，这种时候以教务处的学分认定为准。</p>
+
+      <h4>「来不来得及」怎么判</h4>
+      <p>先看右上角那个徽标 —— 它盯的是<b>开课窗口</b>，不是学分：</p>
+      <table>
+        <tr><th>正常</th><td>还没修的必修课，后面都还有 ≥3 次开课机会。</td></tr>
+        <tr><th>留意</th><td>有课只剩 <b>两次</b> 开课机会了。</td></tr>
+        <tr><th>要抓紧</th><td>有课只剩 <b>最后一次</b>，或者每学期要修 &gt;30 学分。</td></tr>
+        <tr><th>有风险</th><td>有必修课<b>已经错过最后开课学期</b>（方案里它只在第 3 学期开，而你已经到第 5 学期了）。这种只能走重修替代、学分认定或夏季学期，去问教务处。</td></tr>
+      </table>
+      <p class="note-line">下面列的就是这些课，按紧急程度分组：红=已错过 · 橙=只剩最后一次 · 黄=还剩两次。右边写着它原计划在第几学期开。左边把「当前学期」选对，这个判断才准。</p>
+      <p>这一块最底下还有一条<b>学分负载</b>：<code>剩余 154 学分 ÷ 6 个学期 ≈ 每学期 25.7 学分</code>。进度条按 30 学分画满，<b>22 学分</b>是正常一学期的量 —— 超过 22 就偏重，接近 30 基本排不进课表。</p>
+
+      <h4>模块卡上的小标签</h4>
+      <table>
+        <tr><th>还差 X 学分</th><td>这个模块离要求还差多少学分。</td></tr>
+        <tr><th>学分已满</th><td>这个模块的学分要求已经修够了 —— 但不代表能毕业，还得看下面几行。</td></tr>
+        <tr><th>必修缺 X 门</th><td>模块里的必修课还有几门没修。这个比总学分更要紧：学分够了、必修没修完，一样不能毕业。</td></tr>
+        <tr><th>挂科 X 门</th><td>这个模块里有课没过，得重修。</td></tr>
+        <tr><th>在修 X</th><td>这个模块你正在修的学分（不算进已修）。</td></tr>
+        <tr><th>任选课</th><td>这个模块不限具体课程，学分修满即可。</td></tr>
+        <tr><th>选修门数不够</th><td>模块里分了方向组（比如「智慧文旅方向 10 学分」），你在某一组里还没修够。</td></tr>
+        <tr><th>模块未修完</th><td>这个模块是「四选一」：里面几个方向，修完任意<b>一个</b>就算过，现在一个都还没修完。</td></tr>
+      </table>
+      <p class="note-line">卡片最下面那几行灰底小标签是方向组/四选一的进度，<code>✓</code> 是已完成的组，<code>差 2</code> 是这组还差几个学分。</p>
+
+      <h4>成绩怎么粘（三种都认）</h4>
+      <table>
+        <tr><th>教务系统导出</th><td><code>2 [101110003]军事理论 2.0 36 … 初修取得 94.0</code><br>序号、课程号、学分、学时、成绩分开认；几门挤在一行也能拆开。</td></tr>
+        <tr><th>带表头的表格</th><td>有「课程名称 / 学分 / 成绩」这几列表头，按列认；「合计」行自动丢掉。</td></tr>
+        <tr><th>一行一门</th><td><code>高等数学A(上) 5 通过</code> · <code>操作系统 4 在修</code></td></tr>
+      </table>
+      <p>判定规则：≥60 或「通过/合格/优秀」= <b>已修</b>；&lt;60 或「不及格/挂科」= <b>挂科</b>；写「在修/计划/待修」，或者<b>还没出成绩</b>的 = <b>在修</b>（不算已修学分）。同一门课录两次，后录的覆盖先录的，重修刷分不会被重复计算。</p>
+
+      <h4>常见问题</h4>
+      <table>
+        <tr><th>数字跟教务对不上</th><td>先看对账那一栏差多少。差几分通常是：体育/军训/形势与政策这几门按学年分散记学分，或者你有转专业、免修、学分认定的课。</td></tr>
+        <tr><th>课程显示「未归属」</th><td>说明这份培养方案里没有这门课（选修、慕课、跨专业选课都会这样）。点那门课的模块下拉框，手动归到合适的模块，或者不管它 —— 它会计入总学分但不计入模块。</td></tr>
+        <tr><th>换专业 / 改年级了</th><td>顶上换个方案就行，成绩记录不会丢。</td></tr>
+        <tr><th>数据存在哪</th><td>存在你自己浏览器的本地存储里，<b>不上传任何服务器</b>，换台电脑就看不到。要带走就点「导出备份」存成 json，新设备上「导入备份」。</td></tr>
+        <tr><th>清空成绩</th><td>只清课程记录，方案和学期设置保留。手滑了就用备份文件恢复。</td></tr>
+        <tr><th>校名是「（校名待补）」</th><td>点页头那行字的最前面直接改，自动保存；每份方案分开记，导出的备份里也带着。</td></tr>
+        <tr><th>打开是一片白 / 按钮没反应</th><td>多半是浏览器拦了本地文件读取：先用下拉框里的「内置」方案，或者按 F12 看 Console 的第一条红字。详细排查见仓库里的 <b>故障排查.md</b>。</td></tr>
+        <tr><th>粘贴成绩一门都没进来</th><td>把表头「课程号 课程名称 学分 成绩」那一行一起贴上；表头认不出来就先手动加一门。三种格式和状态词见 <b>故障排查.md</b> 第 3 节。</td></tr>
+        <tr><th>想让同学也能用</th><td>点「复制分享链接」把方案发给别人；或者把这个网页传到 GitHub Pages，见仓库里的 README。</td></tr>
+      </table>
+
+    </div>
+    <div class="foot">
+      <button id="helpClose" class="primary">知道了</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* =========================================================
+     CORE BEGIN  —— 纯计算逻辑，不碰 DOM，可单独测试
+     ========================================================= */
+
+  var STATUS_LABEL = { passed: '已通过', learning: '在修 / 计划', failed: '未通过' };
+
+  var BUILTIN_PLAN = {
+    id: 'taishan-tourism-2025',
+    meta: {
+      school: '（校名待补）',
+      major: '旅游管理（本科·景区运营·智慧文旅）',
+      year: 2025,
+      enrolledYear: 2025,
+      totalTerms: 8,
+      totalRequire: 160,
+      notes: [
+        '总学分 160，按「八、课程设置及进度计划表」逐门课加总：通识必修 44 + 通识选修 6 + 学科基础 21 + 专业核心 25 + 专业选修 34 + 集中实践 30 = 160。',
+        '原文「七（二）各学期教学环节学分分配表」把学分拆成 42 / 47 / 32 / 33，和「七（一）课程设置」表的 44 / 46 / 34 / 30 对不上（两版都合计 160）。本工具以逐门课程数据为准。',
+        '专业选修 34 学分 + 原文备注「必须选择一个模块课程」：这里按「四个模块里至少修完一个模块的全部课程」处理（智慧文旅 10 / 景区运营 12 / 旅游策划 8 / 旅游企业管理 10）。如果你们实际只要求模块内修满若干学分，把方案 JSON 里 choiceGroups 对应组的 require 改小即可。',
+        '通识选修 6 学分 = 泰山概论 2 + 大学语文 1 + 四史（含中华民族共同体概论）选 1 门 1 学分 + 习近平专题选 1 门 1 学分 + 综合素质课 1 学分。',
+        '综合素质课每学期开课表都在变，原文也没给固定课号，所以用占位课「综合素质课（任选）」代替：录成绩时把真实课名加 1 学分、模块选「通识选修课」就能算进去。',
+        '美育课程 2 学分在原文里写的是「见美育课程平台列表」，没有固定课号，因此按任选处理，不列入必修清单——记得实际要修满这 2 学分，模块门槛 44 会帮你卡住。',
+        '大学体育 E / F 是第 5、7 学期的体质测试指导，原文里学分为 0，已按 0 学分录入。',
+        '原文附表的「创新创业学分奖励」最多可折抵 10 学分专业选修；本工具不做折算，需要的话自己把折抵结果录成专业选修课程。',
+        '「大思政课」实践 2 学分来自思政课实践学分，已含在思政课 16 学分内，不重复计算，故未单列。'
+      ]
+    },
+    modules: [
+      {
+        id: 'gen-req', name: '通识必修课', require: 44, free: false,
+        courses: [
+          { code: '200310001', name: '形势与政策', credit: 2, terms: [1, 2, 3, 4, 5, 6, 7, 8] },
+          { code: '200310002', name: '思想道德与法治', credit: 3, terms: [1] },
+          { code: '200310003', name: '中国近现代史纲要', credit: 3, terms: [2] },
+          { code: '200310004', name: '马克思主义基本原理', credit: 3, terms: [3] },
+          { code: '200310015', name: '毛泽东思想和中国特色社会主义理论体系概论', credit: 2, terms: [4] },
+          { code: '200310014', name: '习近平新时代中国特色社会主义思想概论', credit: 3, terms: [4] },
+          { code: '200910001', name: '大学英语IA', credit: 2, terms: [1] },
+          { code: '200910002', name: '大学英语IB', credit: 3, terms: [2] },
+          { code: '200910003', name: '大学英语IC', credit: 3, terms: [3] },
+          { code: '200910004', name: '大学英语ID', credit: 2, terms: [4] },
+          { code: '201110008', name: '大学体育A', credit: 1, terms: [1] },
+          { code: '201110002', name: '大学体育B', credit: 1, terms: [2] },
+          { code: '201110009', name: '大学体育C', credit: 1, terms: [3] },
+          { code: '201110004', name: '大学体育D', credit: 1, terms: [4] },
+          { code: '201110005', name: '大学体育E', credit: 0, required: false, terms: [5] },
+          { code: '201110006', name: '大学体育F', credit: 0, required: false, terms: [7] },
+          { code: '101510001', name: '人工智能导论', credit: 2, terms: [1, 2] },
+          { code: '101110002', name: '心理健康教育', credit: 2, terms: [2] },
+          { code: '101310003', name: '生涯规划', credit: 1, terms: [2] },
+          { code: '101310004', name: '就业指导', credit: 1, terms: [6] },
+          { code: '101110003', name: '军事理论', credit: 2, terms: [1] },
+          { code: '101810001', name: '大学生安全教育', credit: 1, terms: [1] },
+          { code: '100910009', name: '国家安全教育', credit: 1, terms: [2] },
+          { code: '101310002', name: '创新创业教育', credit: 2, terms: [3] },
+          { code: 'MEIYU-2', name: '美育课程（见美育平台）', credit: 2, required: false, terms: [3, 4] }
+        ]
+      },
+      {
+        id: 'gen-el', name: '通识选修课', require: 6, free: false,
+        courses: [
+          { code: '103210002', name: '泰山概论', credit: 2, terms: [2] },
+          { code: '200210004', name: '大学语文', credit: 1, terms: [1] },
+          { code: '200310016', name: '中国共产党历史', credit: 1, required: false, terms: [3] },
+          { code: '200310017', name: '改革开放史', credit: 1, required: false, terms: [3] },
+          { code: '200310018', name: '新中国史', credit: 1, required: false, terms: [3] },
+          { code: '200310019', name: '社会主义发展史', credit: 1, required: false, terms: [3] },
+          { code: '200310028', name: '中华民族共同体概论', credit: 1, required: false, terms: [3] },
+          { code: '200310020-1', name: '习近平经济思想', credit: 1, required: false, terms: [4] },
+          { code: '200310020-2', name: '习近平法治思想', credit: 1, required: false, terms: [4] },
+          { code: '200310020-7', name: '习近平文化思想', credit: 1, required: false, terms: [4] },
+          { code: '200310020-3', name: '习近平生态文明思想', credit: 1, required: false, terms: [4] },
+          { code: '200310020-4', name: '习近平强军思想', credit: 1, required: false, terms: [4] },
+          { code: '200310020-5', name: '习近平外交思想', credit: 1, required: false, terms: [4] },
+          { code: '200310020-6', name: '习近平关于教育的重要论述', credit: 1, required: false, terms: [4] },
+          { code: 'TS-SUZHI', name: '综合素质课（任选）', credit: 1, required: false, terms: [2] }
+        ],
+        groups: [
+          { name: '四史 / 共同体（选 1 门）', require: 1,
+            codes: ['200310016', '200310017', '200310018', '200310019', '200310028'] },
+          { name: '习近平专题（选 1 门）', require: 1,
+            codes: ['200310020-1', '200310020-2', '200310020-3', '200310020-4', '200310020-5', '200310020-6', '200310020-7'] }
+        ]
+      },
+      {
+        id: 'base', name: '学科基础课程', require: 21, free: false,
+        courses: [
+          { code: '200520005', name: '高等数学IIIA', credit: 4.5, terms: [1] },
+          { code: '200520006', name: '高等数学IIIB', credit: 3.5, terms: [2] },
+          { code: '200520008', name: '线性代数', credit: 2, terms: [2] },
+          { code: '201021228', name: '管理学', credit: 3, terms: [1] },
+          { code: '201021201', name: '微观经济学', credit: 3, terms: [2] },
+          { code: '201021003', name: '宏观经济学', credit: 2, terms: [3] },
+          { code: '201021122', name: '基础会计学', credit: 3, terms: [4] }
+        ]
+      },
+      {
+        id: 'core', name: '专业核心课程', require: 25, free: false,
+        courses: [
+          { code: '201021204', name: '旅游学概论', credit: 2, terms: [1] },
+          { code: '201021008', name: '旅游接待业', credit: 2, terms: [2] },
+          { code: '201021124', name: '旅游消费者行为学', credit: 2, terms: [2] },
+          { code: '201021205', name: '旅游经济学', credit: 3, terms: [3] },
+          { code: '201021229', name: '旅游目的地管理', credit: 2, terms: [4] },
+          { code: '201021218', name: '旅游信息管理与技术', credit: 2, terms: [4] },
+          { code: '201021223', name: '旅游法规', credit: 2, terms: [6] },
+          { code: '201021094', name: '旅游市场营销学', credit: 3, terms: [6] },
+          { code: '201021074', name: '旅游统计学', credit: 3, terms: [6] },
+          { code: '201021202', name: '旅游企业财务管理', credit: 2, terms: [7] },
+          { code: '201021011', name: '旅游规划与开发', credit: 2, terms: [7] }
+        ]
+      },
+      {
+        id: 'elective', name: '专业选修课', require: 34, free: false,
+        courses: [
+          { code: '201021023', name: '旅游礼仪', credit: 2, required: false, terms: [1] },
+          { code: '201020001', name: '旅游资源概论', credit: 2, required: false, terms: [1] },
+          { code: '201021047', name: '会展概论', credit: 2, required: false, terms: [2] },
+          { code: '201021206', name: '基础写作', credit: 2, required: false, terms: [4] },
+
+          { code: '201021024', name: 'Python程序设计基础', credit: 2, required: false, terms: [2] },
+          { code: '201021207', name: '旅游智能思维导论', credit: 2, required: false, terms: [3] },
+          { code: '201021080', name: '大数据分析与可视化', credit: 2, required: false, terms: [4] },
+          { code: '201021059', name: '景区数字化运营', credit: 2, required: false, terms: [3, 4] },
+          { code: '201021079', name: 'OTA平台运营与数据分析', credit: 2, required: false, terms: [6] },
+
+          { code: '201021017', name: '旅游景区管理', credit: 2, required: false, terms: [3] },
+          { code: '201021224', name: '旅游策划实务', credit: 2, required: false, terms: [4] },
+          { code: '201021208', name: '旅游景区标准化理论与实践', credit: 2, required: false, terms: [4] },
+          { code: '201021061', name: '新媒体运营与营销', credit: 2, required: false, terms: [6] },
+          { code: '201021209', name: '旅游线路设计', credit: 2, required: false, terms: [2] },
+
+          { code: '201021117', name: '研学旅游策划', credit: 2, required: false, terms: [3] },
+          { code: '201021219', name: '市场调查与预测', credit: 2, required: false, terms: [3] },
+          { code: '201021163', name: '节事活动策划与管理', credit: 2, required: false, terms: [5] },
+
+          { code: '201021220', name: '酒店管理概论', credit: 2, required: false, terms: [3] },
+          { code: '201021034', name: '企业战略管理', credit: 2, required: false, terms: [3] },
+          { code: '201021226', name: '旅行服务与管理', credit: 2, required: false, terms: [4] },
+          { code: '201021015', name: '旅游人力资源管理', credit: 2, required: false, terms: [4] },
+          { code: '201021104', name: '旅游企业收益管理', credit: 2, required: false, terms: [6] },
+
+          { code: '201021040', name: '导游实务', credit: 2, required: false, terms: [2] },
+          { code: '201021041', name: '酒吧运行与管理', credit: 2, required: false, terms: [3] },
+          { code: '201021029', name: '茶文化与茶艺', credit: 2, required: false, terms: [3] },
+          { code: '201021210', name: '餐饮管理', credit: 2, required: false, terms: [4] },
+          { code: '201021211', name: '前厅与客房管理', credit: 2, required: false, terms: [4] },
+          { code: '201021131', name: '旅游业概论（双语）', credit: 2, required: false, terms: [3] },
+          { code: '201021212', name: '酒店情景英语', credit: 2, required: false, terms: [4] },
+          { code: '201021213', name: '导游英语', credit: 2, required: false, terms: [6] },
+          { code: '201021214', name: '商务沟通（双语）', credit: 2, required: false, terms: [7] },
+          { code: '201021222', name: '专业导引', credit: 1, required: false, terms: [2] },
+          { code: '201021072', name: '旅游地理学', credit: 2, required: false, terms: [3] },
+          { code: '201021225', name: 'Excel企业级应用及自动化', credit: 2, required: false, terms: [2] },
+          { code: '201021227', name: '中国旅游文化', credit: 2, required: false, terms: [3] },
+          { code: '200520009', name: '概率论与数理统计', credit: 3, required: false, terms: [3] },
+          { code: '201021118', name: '低碳旅游', credit: 2, required: false, terms: [4] },
+          { code: '201021137', name: '文案写作', credit: 2, required: false, terms: [4] },
+          { code: '201021105', name: '遗产旅游', credit: 2, required: false, terms: [6] },
+          { code: '201021221', name: '旅游景观设计', credit: 2, required: false, terms: [6] },
+          { code: '201021031', name: '旅游研究方法', credit: 2, required: false, terms: [6] },
+          { code: '201021046', name: '生态旅游', credit: 2, required: false, terms: [6] },
+          { code: '201021101', name: '乡村旅游', credit: 2, required: false, terms: [7] },
+          { code: '201021026', name: '旅游前沿问题讲座', credit: 1, required: false, terms: [1, 2, 3, 4, 5, 6, 7, 8] },
+          { code: '201021035', name: '旅游电子商务', credit: 2, required: false, terms: [7] },
+          { code: '201021130', name: '人文地理学概论', credit: 2, required: false, terms: [3] },
+          { code: '201021217', name: '自然地理学', credit: 2, required: false, terms: [5] }
+        ],
+        choiceGroups: [
+          { name: '智慧文旅模块', require: 10,
+            codes: ['201021024', '201021207', '201021080', '201021059', '201021079'] },
+          { name: '景区运营与管理模块', require: 12,
+            codes: ['201021017', '201021059', '201021224', '201021208', '201021061', '201021209'] },
+          { name: '旅游策划模块', require: 8,
+            codes: ['201021117', '201021219', '201021163', '201021224'] },
+          { name: '旅游企业管理模块', require: 10,
+            codes: ['201021220', '201021034', '201021226', '201021015', '201021104'] }
+        ]
+      },
+      {
+        id: 'practice', name: '集中实践', require: 30, free: false,
+        courses: [
+          { code: '101150002', name: '军事训练', credit: 2, terms: [1] },
+          { code: '201050050', name: '劳动教育', credit: 1, terms: [1, 2, 3, 4, 5, 6, 7, 8] },
+          { code: '200951052', name: '旅游资源考察', credit: 1, terms: [2] },
+          { code: '200951055', name: '旅游职业技能训练1', credit: 2, terms: [2] },
+          { code: '200951056', name: '旅游职业技能训练2', credit: 2, terms: [3] },
+          { code: '200951057', name: '旅游职业技能训练3', credit: 2, terms: [4] },
+          { code: '200951053', name: '专业实习', credit: 12, terms: [5] },
+          { code: '200951054', name: '毕业论文（设计）', credit: 8, terms: [8] }
+        ]
+      }
+    ]
+  };
+
+  // 示例成绩：一个大三学生前四学期的样子。点右上角「清空成绩」就能全部删掉换成你自己的。
+  var SAMPLE_RECORDS = [
+    { name: '形势与政策', credit: 2, status: 'passed' },
+    { name: '思想道德与法治', credit: 3, status: 'passed' },
+    { name: '中国近现代史纲要', credit: 3, status: 'passed' },
+    { name: '马克思主义基本原理', credit: 3, status: 'passed' },
+    { name: '大学英语IA', credit: 2, status: 'passed' },
+    { name: '大学英语IB', credit: 3, status: 'passed' },
+    { name: '大学英语IC', credit: 3, status: 'passed' },
+    { name: '大学英语ID', credit: 2, status: 'learning' },
+    { name: '大学体育A', credit: 1, status: 'passed' },
+    { name: '大学体育B', credit: 1, status: 'passed' },
+    { name: '大学体育C', credit: 1, status: 'passed' },
+    { name: '军事理论', credit: 2, status: 'passed' },
+    { name: '军事训练', credit: 2, status: 'passed' },
+    { name: '高等数学IIIA', credit: 4.5, status: 'passed' },
+    { name: '高等数学IIIB', credit: 3.5, status: 'passed' },
+    { name: '管理学', credit: 3, status: 'passed' },
+    { name: '微观经济学', credit: 3, status: 'passed' },
+    { name: '旅游学概论', credit: 2, status: 'passed' },
+    { name: '旅游接待业', credit: 2, status: 'passed' },
+    { name: '旅游消费者行为学', credit: 2, status: 'passed' },
+    { name: '泰山概论', credit: 2, status: 'passed' },
+    { name: '旅游资源概论', credit: 2, status: 'passed' },
+    { name: '旅游礼仪', credit: 2, status: 'passed' },
+    { name: 'Python程序设计基础', credit: 2, status: 'passed' },
+    { name: '旅游智能思维导论', credit: 2, status: 'learning' }
+  ];
+
+  function normName(s) {
+    return String(s == null ? '' : s)
+      .replace(/[\s\u3000]+/g, '')
+      .replace(/[（]/g, '(').replace(/[）]/g, ')')
+      .replace(/[－—–]/g, '-')
+      .toLowerCase();
+  }
+
+  // 去掉括号补充说明和结尾序号：形势与政策1（本科） → 形势与政策
+  function baseName(s) {
+    return normName(s).replace(/\([^)]*\)/g, '').replace(/[0-9]+$/, '');
+  }
+
+  function round1(n) { return Math.round(Number(n) * 10) / 10; }
+
+  function normCode(s) { return String(s == null ? '' : s).replace(/\s+/g, '').toUpperCase(); }
+
+  function planCourseIndex(plan) {
+    var byCode = new Map(), byName = new Map(), byBase = new Map(), all = [];
+    var modules = (plan && plan.modules) || [];
+    for (var i = 0; i < modules.length; i++) {
+      var m = modules[i];
+      var cs = m.courses || [];
+      for (var j = 0; j < cs.length; j++) {
+        var c = cs[j];
+        var item = {
+          code: c.code || '',
+          name: c.name || '',
+          credit: Number(c.credit) || 0,
+          required: c.required !== false,
+          moduleId: m.id,
+          moduleName: m.name
+        };
+        all.push(item);
+        var code = String(item.code).replace(/\s+/g, '').toUpperCase();
+        if (code) byCode.set(code, item);
+        var nm = normName(item.name);
+        if (nm) byName.set(nm, item);
+        // 去掉括号说明和结尾序号后的"基名"，用来接住教务系统把一门课拆成 1/2/3 的情况
+        var bs = baseName(item.name);
+        if (bs) byBase.set(bs, byBase.has(bs) ? null : item);
+      }
+    }
+    return { byCode: byCode, byName: byName, byBase: byBase, all: all };
+  }
+
+  function findPlanCourse(idx, rec) {
+    var code = String(rec.code || '').replace(/\s+/g, '').toUpperCase();
+    if (code && idx.byCode.has(code)) return idx.byCode.get(code);
+    var nm = normName(rec.name);
+    if (nm && idx.byName.has(nm)) return idx.byName.get(nm);
+    var bs = baseName(rec.name);
+    if (bs && idx.byBase && idx.byBase.get(bs)) return idx.byBase.get(bs);
+    return null;
+  }
+
+  // 宽松比较两门课是否同一门：有课号就比课号，否则比规范化后的课名
+  function sameCourse(a, b) {
+    var ca = String(a.code || '').replace(/\s+/g, '').toUpperCase();
+    var cb = String(b.code || '').replace(/\s+/g, '').toUpperCase();
+    if (ca && cb) return ca === cb;
+    var na = normName(a.name);
+    return na !== '' && na === normName(b.name);
+  }
+
+  function uniqSum(list) {
+    var seen = new Map();
+    for (var i = 0; i < list.length; i++) {
+      var r = list[i];
+      var code = String(r.code || '').replace(/\s+/g, '').toUpperCase();
+      var key = code || normName(r.name) || ('__idx' + i);
+      var cr = Number(r.credit) || 0;
+      var prev = seen.get(key);
+      if (prev === undefined || cr > prev) seen.set(key, cr);
+    }
+    var s = 0;
+    seen.forEach(function (v) { s += v; });
+    return round1(s);
+  }
+
+  function compute(plan, records) {
+    var idx = planCourseIndex(plan);
+
+    // 保持与输入数组等长同序，供界面逐行对齐；empty 行不参与任何统计
+    var recs = [];
+    var raw = records || [];
+    for (var i = 0; i < raw.length; i++) {
+      var r = raw[i] || {};
+      var name = (r.name || '').trim();
+      var code = (r.code || '').trim();
+      var pc = findPlanCourse(idx, { name: name, code: code });
+      var credit = (r.credit === '' || r.credit === null || r.credit === undefined)
+        ? (pc ? pc.credit : 0)
+        : (Number(r.credit) || 0);
+      var autoId = pc ? pc.moduleId : '';
+      recs.push({
+        id: r.id || ('r' + i),
+        code: code,
+        name: name,
+        status: r.status || 'passed',
+        credit: round1(credit),
+        empty: (!name && !code),
+        moduleId: r.moduleId || autoId,
+        autoModuleId: autoId,
+        autoModuleName: pc ? pc.moduleName : '',
+        matched: !!pc
+      });
+    }
+    var active = recs.filter(function (x) { return !x.empty; });
+
+    var modules = (plan.modules || []).map(function (m) {
+      var require = Number(m.require) || 0;
+      var got = 0, ongoing = 0;
+      for (var k = 0; k < active.length; k++) {
+        var r2 = active[k];
+        if (r2.moduleId !== m.id) continue;
+        if (r2.status === 'passed') got += r2.credit;
+        else if (r2.status === 'learning') ongoing += r2.credit;
+      }
+      got = round1(got); ongoing = round1(ongoing);
+
+      var missing = [], failed = [];
+      var cs = m.courses || [];
+      for (var q = 0; q < cs.length; q++) {
+        var c = cs[q];
+        if (c.required === false) continue;
+        var covered = false, isFailed = false;
+        for (var z = 0; z < active.length; z++) {
+          if (!sameCourse(active[z], c)) continue;
+          if (active[z].status === 'passed' || active[z].status === 'learning') covered = true;
+          if (active[z].status === 'failed') isFailed = true;
+        }
+        // 挂过但后来过了（或正在重修），就不再算"待重修"
+        if (isFailed && !covered) failed.push({ code: c.code || '', name: c.name, credit: Number(c.credit) || 0 });
+        else if (!covered) missing.push({ code: c.code || '', name: c.name, credit: Number(c.credit) || 0, terms: c.terms || null });
+      }
+
+      var remain = round1(Math.max(0, require - got));
+
+      // 子课组：groups 每组都必须达标；choiceGroups 里至少一组达标（用来表达"从四个模块里选一个"）
+      function groupStat(g) {
+        var codes = (g.codes || []).map(normCode);
+        var names = (g.names || []).map(normName);
+        var need = Number(g.require) || 0;
+        var gGot = 0, gOng = 0;
+        (m.courses || []).forEach(function (c) {
+          var hit = codes.indexOf(normCode(c.code)) >= 0 ||
+                    (names.length > 0 && names.indexOf(normName(c.name)) >= 0);
+          if (!hit) return;
+          var isP = false, isL = false;
+          for (var z = 0; z < active.length; z++) {
+            if (!sameCourse(active[z], c)) continue;
+            if (active[z].status === 'passed') isP = true;
+            else if (active[z].status === 'learning') isL = true;
+          }
+          if (isP) gGot += Number(c.credit) || 0;
+          else if (isL) gOng += Number(c.credit) || 0;
+        });
+        gGot = round1(gGot); gOng = round1(gOng);
+        return { name: g.name, require: need, got: gGot, ongoing: gOng, ok: gGot + 1e-9 >= need };
+      }
+
+      var groups = (m.groups || []).map(groupStat);
+      var choiceGroups = (m.choiceGroups || []).map(groupStat);
+      var groupsOk = groups.every(function (g) { return g.ok; });
+      var choiceOk = choiceGroups.length === 0 || choiceGroups.some(function (g) { return g.ok; });
+
+      return {
+        id: m.id, name: m.name, require: require, got: got, ongoing: ongoing,
+        remain: remain, free: !!m.free,
+        missing: missing, failed: failed,
+        groups: groups, choiceGroups: choiceGroups, groupsOk: groupsOk, choiceOk: choiceOk,
+        done: remain <= 0 && missing.length === 0 && failed.length === 0 && groupsOk && choiceOk,
+        ratio: require > 0 ? Math.min(1, got / require) : 1
+      };
+    });
+
+    var passedList = active.filter(function (r) { return r.status === 'passed'; });
+    var learningList = active.filter(function (r) { return r.status === 'learning'; });
+
+    var totalRequire = Number(plan.meta && plan.meta.totalRequire) || 0;
+    var totalPassed = uniqSum(passedList);
+    var totalWithLearning = uniqSum(passedList.concat(learningList));
+    var moduleSum = round1(modules.reduce(function (s, m) { return s + m.require; }, 0));
+
+    var missingAll = [];
+    modules.forEach(function (m) {
+      m.missing.forEach(function (c) {
+        missingAll.push({ moduleId: m.id, module: m.name, code: c.code, name: c.name, credit: c.credit });
+      });
+    });
+    var failedAll = [];
+    modules.forEach(function (m) {
+      m.failed.forEach(function (c) {
+        failedAll.push({ moduleId: m.id, module: m.name, name: c.name, credit: c.credit });
+      });
+    });
+
+    var openModules = modules.filter(function (m) { return !m.done; });
+    var unmatched = active.filter(function (r) { return !r.moduleId; });
+
+    var warnings = [];
+    if (totalRequire > 0 && moduleSum > 0 && Math.abs(moduleSum - totalRequire) > 0.01) {
+      warnings.push('模块要求学分合计 ' + moduleSum + '，与毕业总学分 ' + totalRequire + ' 不一致，方案数据可能有漏项。');
+    }
+    if (unmatched.length > 0) {
+      warnings.push('有 ' + unmatched.length + ' 门课没归到任何模块，未计入模块完成度：' +
+        unmatched.map(function (r) { return r.name; }).join('、'));
+    }
+
+    return {
+      records: recs,
+      modules: modules,
+      totalRequire: totalRequire,
+      totalPassed: totalPassed,
+      totalWithLearning: totalWithLearning,
+      remainTotal: round1(Math.max(0, totalRequire - totalPassed)),
+      remainWithLearning: round1(Math.max(0, totalRequire - totalWithLearning)),
+      moduleSum: moduleSum,
+      missingAll: missingAll,
+      failedAll: failedAll,
+      openModules: openModules,
+      unmatched: unmatched,
+      warnings: warnings,
+      allClear: totalRequire > 0
+        ? (totalWithLearning >= totalRequire && openModules.length === 0)
+        : (openModules.length === 0)
+    };
+  }
+
+  /* ---------- 开课学期 / "来不来得及" 预警 ---------- */
+  // 方案里每门课的 terms 是"建议开设学期"，没标就当作每学期都开
+  function remainTerms(cur, total) {
+    var a = [];
+    var from = Math.max(1, Math.min(cur, total));
+    for (var t = from; t <= total; t++) a.push(t);
+    return a;
+  }
+
+  function openings(course, rest) {
+    var t = course && course.terms;
+    if (!t || !t.length) return rest.length;
+    var n = 0;
+    for (var i = 0; i < rest.length; i++) if (t.indexOf(rest[i]) >= 0) n++;
+    return n;
+  }
+
+  function byOpen(a, b) {
+    return (a.openings - b.openings) || ((a.terms[0] || 0) - (b.terms[0] || 0));
+  }
+
+  function computeRisk(plan, result, curTerm) {
+    var total = (plan && plan.meta && Number(plan.meta.totalTerms)) || 8;
+    var cur = Math.min(Math.max(parseInt(curTerm, 10) || 1, 1), total);
+    var rest = remainTerms(cur, total);
+    var lost = [], last = [], soon = [], later = [], all = [];
+
+    (result.modules || []).forEach(function (m) {
+      (m.missing || []).forEach(function (c) {
+        var n = openings(c, rest);
+        var item = {
+          course: c, moduleId: m.id, moduleName: m.name,
+          openings: n, terms: c.terms || [], credit: Number(c.credit) || 0
+        };
+        all.push(item);
+        if (n === 0) lost.push(item);
+        else if (n === 1) last.push(item);
+        else if (n === 2) soon.push(item);
+        else later.push(item);
+      });
+    });
+
+    lost.sort(byOpen); last.sort(byOpen); soon.sort(byOpen);
+
+    var gap = Number(result.remainWithLearning) || 0;
+    var left = rest.length;
+    var perTerm = left > 0 ? round1(gap / left) : gap;
+    var loadLevel = perTerm > 30 ? 'high' : (perTerm > 22 ? 'mid' : 'ok');
+    var level = lost.length ? 'high' : (last.length ? 'mid' : (soon.length ? 'watch' : 'ok'));
+    if (level === 'ok' && loadLevel === 'high') level = 'mid';
+
+    return {
+      curTerm: cur, totalTerms: total, restTerms: rest,
+      lost: lost, last: last, soon: soon, later: later, openItems: all,
+      gap: round1(gap), termsLeft: left, perTerm: perTerm,
+      loadLevel: loadLevel, level: level
+    };
+  }
+
+  /* ---------- 解析教务系统成绩页（整页复制）---------- */
+  function trimCell(s) {
+    return String(s == null ? '' : s).replace(/^[\s\u3000]+|[\s\u3000]+$/g, '');
+  }
+
+  function splitRow(line) {
+    if (line.indexOf('\t') >= 0) return line.split('\t').map(trimCell);
+    return line.split(/ {2,}/).map(trimCell);
+  }
+
+  var HEADER_PATTERNS = {
+    name: /^(课程名称|课程名|课程|名称|教学班名称|教学班)$/,
+    credit: /^(学分|课程学分|总学分)$/,
+    score: /^(成绩|总成绩|最终成绩|分数|绩点)$/,
+    code: /^(课程号|课程代码|课号|课程编号)$/
+  };
+
+  function scoreToStatus(s) {
+    var t = trimCell(s);
+    if (!t) return 'passed';
+    if (/在修|修读|进行中|未考|缓考|计划/.test(t)) return 'learning';
+    if (/不及格|未通过|不合格|挂科|缺考|违纪|作弊/.test(t)) return 'failed';
+    if (/通过|已修|合格|优秀|良好|中等|及格|免修|转学分/.test(t)) return 'passed';
+    var n = parseFloat(t);
+    if (isFinite(n)) return (n > 0 && n < 60) ? 'failed' : 'passed';
+    return 'passed';
+  }
+
+  // 教务系统「成绩查询」整页复制的典型长相：
+  //   2 [101110003]军事理论 2.0 36 通识教育课程/必修课 初修 考查 初修取得 94.0
+  // 一条一个 [课程号]，后面依次是 课名 学分 学时 …… 成绩，可能多门挤在一行
+  function parseBracketRows(text) {
+    // 先去掉紧挨在 [课程号] 前面的"序号"（1、2、13 …），否则它会被当成成绩
+    var src = String(text == null ? '' : text)
+      .replace(/(^|[\s])\d{1,4}\s*(?=\[[0-9]{4,20}\])/g, '$1 ');
+    var re = /\[([0-9]{4,20})\]/g, marks = [], m;
+    while ((m = re.exec(src)) !== null) {
+      marks.push({ code: m[1], from: m.index + m[0].length, at: m.index });
+    }
+    if (!marks.length) return [];
+
+    var out = [];
+    for (var i = 0; i < marks.length; i++) {
+      var stop = (i + 1 < marks.length) ? marks[i + 1].at : src.length;
+      var seg = src.slice(marks[i].from, stop);
+      var tokens = seg.split(/[\s\u3000]+/).filter(Boolean);
+      if (!tokens.length) continue;
+
+      // 课名：从开头一直取到第一个纯数字（学分）之前
+      var nameParts = [], k = 0;
+      for (; k < tokens.length; k++) {
+        if (/^\d+(?:\.\d+)?$/.test(tokens[k])) break;
+        nameParts.push(tokens[k]);
+      }
+      var name = nameParts.join(' ').trim();
+      if (!name) continue;
+
+      // 数字序列：第一个是学分，紧跟的整数是学时，最后一个是成绩
+      var nums = [];
+      for (; k < tokens.length; k++) {
+        if (/^\d+(?:\.\d+)?$/.test(tokens[k])) nums.push({ raw: tokens[k], val: Number(tokens[k]) });
+      }
+      var credit = null, score = null;
+      if (nums.length) {
+        credit = (nums[0].val <= 30) ? nums[0].val : null;
+        var rest = nums.slice(1);
+        // 学时：紧跟着学分的那个整数（8 以上、没有小数点）
+        if (rest.length && /^\d+$/.test(rest[0].raw) && rest[0].val >= 8) rest = rest.slice(1);
+        if (rest.length) {
+          var last = rest[rest.length - 1];
+          if (last.val <= 100) score = last.raw;
+        }
+      }
+      if (credit == null) continue;
+
+      var status = score == null ? 'learning' : scoreToStatus(score);
+      if (/在修|修读中|未考|缓考|重修中/.test(seg) && score == null) status = 'learning';
+      out.push({ code: marks[i].code, name: name, credit: credit, status: status, score: score == null ? '' : score });
+    }
+    return out;
+  }
+
+  // 返回 [{code, name, credit, status, score}]；credit 为 null 表示这一行没写学分，交给调用方按方案补
+  function parseScoreRows(text) {
+    var lines = String(text == null ? '' : text).split(/\r?\n/);
+    var out = [], header = null, headerIdx = -1, i, j;
+
+    // 1) 带 [课程号] 的教务系统导出格式优先
+    var bracket = parseBracketRows(text);
+    if (bracket.length) return bracket;
+
+    // 2) 有表头的表格
+    for (i = 0; i < lines.length; i++) {
+      if (!lines[i] || !trimCell(lines[i])) continue;
+      var cells = splitRow(lines[i]);
+      var idx = { name: -1, credit: -1, score: -1, code: -1 };
+      for (j = 0; j < cells.length; j++) {
+        var c = trimCell(cells[j]);
+        if (!c) continue;
+        if (idx.name < 0 && HEADER_PATTERNS.name.test(c)) idx.name = j;
+        else if (idx.credit < 0 && HEADER_PATTERNS.credit.test(c)) idx.credit = j;
+        else if (idx.score < 0 && HEADER_PATTERNS.score.test(c)) idx.score = j;
+        else if (idx.code < 0 && HEADER_PATTERNS.code.test(c)) idx.code = j;
+      }
+      if (idx.name >= 0 && idx.credit >= 0) { header = idx; headerIdx = i; break; }
+    }
+
+    if (header) {
+      for (i = headerIdx + 1; i < lines.length; i++) {
+        if (!lines[i] || !trimCell(lines[i])) continue;
+        var row = splitRow(lines[i]);
+        if (row.length <= header.name || row.length <= header.credit) continue;
+        var name = trimCell(row[header.name]);
+        if (!name) continue;
+        if (HEADER_PATTERNS.name.test(name)) continue;
+        if (/^(合计|总计|平均|小计|备注|说明)/.test(name)) continue;
+        var m = trimCell(row[header.credit]).match(/\d+(?:\.\d+)?/);
+        if (!m) continue;
+        var score = (header.score >= 0 && row.length > header.score) ? trimCell(row[header.score]) : '';
+        var code = (header.code >= 0 && row.length > header.code) ? trimCell(row[header.code]) : '';
+        out.push({
+          code: code, name: name, credit: Number(m[0]),
+          status: scoreToStatus(score), score: score
+        });
+      }
+      if (out.length) return out;
+    }
+
+    // 没找到表头：按「一行一门课」读
+    for (i = 0; i < lines.length; i++) {
+      var s = trimCell(lines[i]);
+      if (!s) continue;
+      var tokens = s.split(/[\s\t,，|]+/).filter(Boolean);
+      if (tokens.length < 2) continue;
+
+      var status = 'passed';
+      var lastTok = tokens[tokens.length - 1];
+      if (/^(在修|计划|待修|未修|进行中)$/.test(lastTok)) { status = 'learning'; tokens.pop(); }
+      else if (/^(通过|已修|已获得|合格|passed)$/i.test(lastTok)) { tokens.pop(); }
+      else if (/^(挂科|未通过|不及格|fail(ed)?)$/i.test(lastTok)) { status = 'failed'; tokens.pop(); }
+
+      var credit = null;
+      for (var k = tokens.length - 1; k >= 1; k--) {
+        // 学分不可能超过 30；这个上限挡住学时（32、48）和成绩（91）被当成学分
+        if (/^\d+(\.\d+)?$/.test(tokens[k]) && Number(tokens[k]) <= 30) {
+          credit = Number(tokens[k]); tokens.splice(k, 1); break;
+        }
+      }
+      var code = '';
+      if (tokens.length > 1 && /^(?:[A-Za-z]{1,4})?\d{3,12}$/.test(tokens[0])) code = tokens.shift();
+      var nm = tokens.join(' ').trim();
+      if (!nm) continue;
+      out.push({ code: code, name: nm, credit: credit, status: status, score: '' });
+    }
+    return out;
+  }
+
+  /* =========================================================
+     CORE END
+     ========================================================= */
+
+
+  /* ---------------- 状态与存储 ---------------- */
+  var STORE_KEY = 'grad-credit-calc-v1';
+  var DATA_ROOT = 'data/';
+  var state = {
+    plan: null, records: [],
+    planId: '', curTerm: 1, recon: '',
+    schools: {}, books: [], online: false
+  };
+
+  // 按入学年份 + 当前月份推算"现在是第几学期"（9–1 月是秋季：1/3/5/7；2–8 月是春季：2/4/6/8）
+  function autoCurTerm(plan) {
+    var m = (plan && plan.meta) || {};
+    var y = Number(m.enrolledYear) || Number(m.year) || new Date().getFullYear();
+    var total = Number(m.totalTerms) || 8;
+    var d = new Date();
+    var cy = d.getFullYear(), cm = d.getMonth() + 1;
+    var acad = cy - y - (cm >= 9 ? 0 : 1);
+    var term = acad * 2 + ((cm >= 9 || cm === 1) ? 1 : 2);
+    return Math.min(Math.max(term, 1), total);
+  }
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (raw) {
+        var obj = JSON.parse(raw);
+        if (obj && obj.plan && Array.isArray(obj.plan.modules)) {
+          state.plan = obj.plan;
+          state.records = Array.isArray(obj.records) ? obj.records : [];
+          state.planId = obj.planId || (obj.plan.id || '');
+          state.schools = (obj.schools && typeof obj.schools === 'object') ? obj.schools : {};
+          state.curTerm = Number(obj.curTerm) || autoCurTerm(obj.plan);
+          state.recon = obj.recon == null ? '' : String(obj.recon);
+          return true;
+        }
+      }
+    } catch (e) { /* 首次打开或数据损坏，落到默认 */ }
+    state.plan = JSON.parse(JSON.stringify(BUILTIN_PLAN));
+    state.planId = BUILTIN_PLAN.id || '';
+    state.records = [];
+    state.curTerm = autoCurTerm(state.plan);
+    state.recon = '';
+    save();
+    return false;
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify({
+        plan: state.plan, records: state.records,
+        planId: state.planId, curTerm: state.curTerm, recon: state.recon,
+        schools: state.schools || {}
+      }));
+    } catch (e) { /* file:// 下个别浏览器禁写，忽略 */ }
+  }
+
+  function uid() {
+    return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+
+  /* ---------------- 渲染 ---------------- */
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  };
+  var fmt = function (n) {
+    var v = Math.round(Number(n) * 10) / 10;
+    return (v % 1 === 0 ? String(v) : v.toFixed(1));
+  };
+
+  var result = null;
+
+  // 方案里写的校名可能是「（校名待补）」这种占位符，统一当没填
+  function cleanSchool(s) {
+    var t = String(s == null ? '' : s).trim();
+    if (!t || /待补|待填|未命名|待定|TODO|xxx/i.test(t)) return '';
+    return t;
+  }
+
+  // 校名：优先用自己填的（按方案分开存），否则用方案里写的
+  function schoolName() {
+    var m = state.plan.meta || {};
+    var mine = (state.schools && state.schools[state.planId]) || '';
+    return mine || cleanSchool(m.school);
+  }
+
+  function fitSchool() {
+    var inp = $('schoolInput');
+    if (!inp) return;
+    var t = inp.value || inp.placeholder || '';
+    inp.style.width = Math.max(4, t.length + 0.6) + 'em';
+  }
+
+  function renderMeta() {
+    var m = state.plan.meta || {};
+    var inp = $('schoolInput');
+    if (inp) { inp.value = schoolName(); fitSchool(); }
+    $('planMetaRest').innerHTML = hasPlan()
+      ? ' · ' + esc(m.major || '未命名专业') +
+        ' · ' + (m.year ? esc(m.year) + ' 级' : '未填年级') +
+        ' · 毕业要求 <b>' + fmt(m.totalRequire || 0) + '</b> 学分'
+      : ' · <b>还没有方案</b> · 点「导入方案文件」开始';
+  }
+
+  function hasPlan() {
+    return !!(state.plan && state.plan.modules && state.plan.modules.length);
+  }
+
+  function renderNotes() {
+    var m = state.plan.meta || {};
+    var list = [];
+    if (m.note) list.push(esc(m.note));
+    if (Array.isArray(m.notes)) m.notes.forEach(function (t) { list.push(esc(t)); });
+    $('planNotes').innerHTML = list.length
+      ? '<ol>' + list.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ol>'
+      : '<div class="empty">这个方案没有额外备注</div>';
+  }
+
+  function renderCards() {
+    var r = result;
+    var pct = r.totalRequire > 0 ? Math.min(100, r.totalPassed / r.totalRequire * 100) : 0;
+    var cls = r.allClear ? 'ok' : '';
+    var gapModuleCount = r.openModules.length;
+
+    var html = '';
+    html += '<div class="card">' +
+      '<div class="k">已修学分（不含在修）</div>' +
+      '<div class="v">' + fmt(r.totalPassed) + '<small>/ ' + fmt(r.totalRequire) + '</small></div>' +
+      '<div class="progress ' + cls + '"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
+      '</div>';
+
+    html += '<div class="card">' +
+      '<div class="k">离毕业还差</div>' +
+      '<div class="v" style="color:' + (r.remainTotal > 0 ? 'var(--red)' : 'var(--green)') + '">' +
+      fmt(r.remainTotal) + '<small>学分</small></div>' +
+      '<div class="note">' + (r.remainWithLearning < r.remainTotal
+        ? '把在修的 <b>' + fmt(r.totalWithLearning - r.totalPassed) + '</b> 学分算上，还差 ' + fmt(r.remainWithLearning)
+        : '在修课程未改变这个数') + '</div>' +
+      '</div>';
+
+    html += '<div class="card">' +
+      '<div class="k">未满足的模块</div>' +
+      '<div class="v" style="color:' + (gapModuleCount > 0 ? 'var(--amber)' : 'var(--green)') + '">' +
+      gapModuleCount + '<small>个</small></div>' +
+      '<div class="note">' + (gapModuleCount > 0
+        ? r.openModules.map(function (m) { return esc(m.name); }).join('、')
+        : '所有模块均已达标') + '</div>' +
+      '</div>';
+
+    html += '<div class="card">' +
+      '<div class="k">还没修的必修课</div>' +
+      '<div class="v" style="color:' + (r.missingAll.length > 0 ? 'var(--red)' : 'var(--green)') + '">' +
+      r.missingAll.length + '<small>门</small></div>' +
+      '<div class="note">' +
+      (r.missingAll.length > 0
+        ? '合计 ' + fmt(r.missingAll.reduce(function (s, c) { return s + (c.credit || 0); }, 0)) + ' 学分'
+        : '必修课已全部安排') +
+      (r.failedAll.length ? ' · 另有 ' + r.failedAll.length + ' 门挂科待重修' : '') +
+      '</div>' +
+      '</div>';
+
+    $('cards').innerHTML = html;
+  }
+
+  function renderModules() {
+    var r = result;
+    var html = '';
+    r.modules.forEach(function (m) {
+      var pct = (m.ratio * 100).toFixed(1);
+      var tags = '';
+      if (m.remain > 0) {
+        tags += '<span class="tag red">还差 ' + fmt(m.remain) + ' 学分</span>';
+      } else {
+        tags += '<span class="tag green">学分已满</span>';
+      }
+      if (m.missing.length) tags += '<span class="tag red">必修缺 ' + m.missing.length + ' 门</span>';
+      if (m.failed.length) tags += '<span class="tag amber">挂科 ' + m.failed.length + ' 门</span>';
+      if (m.ongoing > 0) tags += '<span class="tag blue">在修 ' + fmt(m.ongoing) + '</span>';
+      if (m.free) tags += '<span class="tag">任选课</span>';
+      if (!m.groupsOk) tags += '<span class="tag red">选修门数不够</span>';
+      if (m.choiceGroups.length && !m.choiceOk) tags += '<span class="tag red">模块未修完</span>';
+
+      var sub = '';
+      if (m.missing.length) {
+        sub = '缺：' + m.missing.slice(0, 3).map(function (c) { return esc(c.name); }).join('、') +
+          (m.missing.length > 3 ? ' 等 ' + m.missing.length + ' 门' : '');
+      } else if (m.free && m.remain > 0) {
+        sub = '任选课，修满学分即可，不限具体课程';
+      }
+
+      // 子课组 / 四选一模块的达标情况
+      var gHtml = '';
+      var gLines = [];
+      m.groups.forEach(function (g) {
+        gLines.push('<span class="m-gtag ' + (g.ok ? 'ok' : 'no') + '">' +
+          (g.ok ? '✓ ' : '') + esc(g.name) + ' ' + fmt(g.got) + '/' + fmt(g.require) +
+          (g.ok ? '' : ' · 差' + fmt(g.require - g.got)) + '</span>');
+      });
+      if (m.choiceGroups.length) {
+        gLines.push('<span class="m-gsep">四选一模块（修完任意一个即可）</span>');
+        m.choiceGroups.forEach(function (g) {
+          gLines.push('<span class="m-gtag ' + (g.ok ? 'ok' : 'no') + '">' +
+            (g.ok ? '✓ ' : '· ') + esc(g.name) + ' ' + fmt(g.got) + '/' + fmt(g.require) +
+            (g.ok ? '' : ' · 差' + fmt(g.require - g.got)) + '</span>');
+        });
+      }
+      if (gLines.length) gHtml = '<div class="m-groups">' + gLines.join('') + '</div>';
+
+      html += '<div class="m' + (m.done ? ' done' : '') + '">' +
+        '<div class="m-top"><span class="m-name">' + esc(m.name) + '</span>' +
+        '<span class="m-num"><b>' + fmt(m.got) + '</b> / ' + fmt(m.require) + '</span></div>' +
+        '<div class="m-bar"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="m-tags">' + tags + '</div>' +
+        (sub ? '<div class="m-sub">' + sub + '</div>' : '') +
+        gHtml +
+        '</div>';
+    });
+    $('modules').innerHTML = html;
+    $('moduleHint').textContent = '共 ' + r.modules.length + ' 个模块，要求合计 ' + fmt(r.moduleSum) + ' 学分';
+  }
+
+  function renderGaps() {
+    var r = result;
+    var html = '';
+    var items = [];
+    r.missingAll.forEach(function (c) {
+      items.push({ name: c.name, meta: (c.code ? c.code + ' · ' : '') + fmt(c.credit) + ' 学分 · ' + c.module, red: true });
+    });
+    r.failedAll.forEach(function (c) {
+      items.push({ name: c.name + '（挂科待重修）', meta: fmt(c.credit) + ' 学分 · ' + c.module, red: false });
+    });
+
+    if (!items.length) {
+      $('gapList').innerHTML = '<div class="empty">✅ 必修课清单已全部覆盖</div>';
+      $('gapHint').textContent = '';
+      return;
+    }
+    items.forEach(function (it) {
+      html += '<div class="gap" style="' + (it.red ? '' : 'border-color:#f0e0c0;background:var(--amber-soft)') + '">' +
+        '<span class="gname">' + esc(it.name) + '</span>' +
+        '<span class="gmeta">' + esc(it.meta) + '</span></div>';
+    });
+    var wrap = '<div class="gap-grid">' + html + '</div>';
+    if (r.warnings.length) {
+      wrap += '<div class="panel-body" style="border-top:1px solid var(--line);padding-top:12px">' +
+        r.warnings.map(function (w) {
+          return '<div style="font-size:12.5px;color:var(--amber);margin-bottom:4px">⚠ ' + esc(w) + '</div>';
+        }).join('') + '</div>';
+    }
+    $('gapList').innerHTML = wrap;
+    $('gapHint').textContent = '共 ' + r.missingAll.length + ' 门 · 合计 ' +
+      fmt(r.missingAll.reduce(function (s, c) { return s + (c.credit || 0); }, 0)) + ' 学分';
+  }
+
+  // selected 为空且培养方案里能自动匹配到时，把自动结果直接显示在选项里，避免「明明有归属却显示未归属」
+  function moduleOptionsHtml(selected, autoName) {
+    var opt;
+    if (!selected && autoName) {
+      opt = '<option value="" selected>' + esc(autoName) + '（自动）</option>';
+    } else {
+      opt = '<option value=""' + (selected ? '' : ' selected') + '>未归属（不计入模块）</option>';
+    }
+    (state.plan.modules || []).forEach(function (m) {
+      opt += '<option value="' + esc(m.id) + '"' + (m.id === selected ? ' selected' : '') + '>' + esc(m.name) + '</option>';
+    });
+    return opt;
+  }
+
+  function renderTable() {
+    var tbody = $('tbody');
+    if (!state.records.length) {
+      tbody.innerHTML = '';
+      $('tableEmpty').style.display = 'block';
+      return;
+    }
+    $('tableEmpty').style.display = 'none';
+
+    var html = '';
+    state.records.forEach(function (r, i) {
+      var live = result.records[i] || {};
+      var matchedMark = live.matched
+        ? '<span class="matched" title="已匹配到培养方案">✓</span>'
+        : '<span class="unmatched" title="培养方案里没有这门课">·</span>';
+      html += '<tr data-i="' + i + '">' +
+        '<td class="c">' + matchedMark + '</td>' +
+        '<td><input type="text" class="code" data-f="code" value="' + esc(r.code || '') + '" placeholder="选填"></td>' +
+        '<td><input type="text" data-f="name" list="planCourses" value="' + esc(r.name || '') + '" placeholder="课程名称"></td>' +
+        '<td><input type="number" class="credit" data-f="credit" step="0.5" min="0" value="' + (r.credit === '' || r.credit == null ? '' : esc(r.credit)) + '"></td>' +
+        '<td><select data-f="status">' +
+        Object.keys(STATUS_LABEL).map(function (k) {
+          return '<option value="' + k + '"' + (r.status === k ? ' selected' : '') + '>' + STATUS_LABEL[k] + '</option>';
+        }).join('') + '</select></td>' +
+        '<td><select data-f="moduleId">' + moduleOptionsHtml(r.moduleId || '', live.autoModuleName) + '</select></td>' +
+        '<td class="c"><button class="row-del" title="删除">✕</button></td>' +
+        '</tr>';
+    });
+    tbody.innerHTML = html;
+  }
+
+  function renderDatalist() {
+    var names = planCourseIndex(state.plan).all.map(function (c) { return c.name; });
+    var uniq = [];
+    var seen = {};
+    names.forEach(function (n) { if (n && !seen[n]) { seen[n] = 1; uniq.push(n); } });
+    var html = '';
+    uniq.forEach(function (n) { html += '<option value="' + esc(n) + '"></option>'; });
+    var dl = document.getElementById('planCourses');
+    if (!dl) {
+      dl = document.createElement('datalist');
+      dl.id = 'planCourses';
+      document.body.appendChild(dl);
+    }
+    dl.innerHTML = html;
+  }
+
+  function renderSummary() {
+    result = compute(state.plan, state.records);
+    renderMeta();
+    renderCards();
+    renderModules();
+    renderGaps();
+  }
+
+  /* ---------------- 方案条 / 来不来得及 / 教务对账 ---------------- */
+  function renderPlanBar() {
+    var sel = $('planSelect');
+    var html = '';
+    if (state.books.length) {
+      state.books.forEach(function (b) {
+        html += '<option value="' + esc(b.id) + '">' + esc(
+          ((state.schools && state.schools[b.id]) || cleanSchool(b.school) || '（校名待补）') +
+          ' · ' + (b.major || '未命名专业') +
+          ' · ' + (b.year || '') + ' 级'
+        ) + '</option>';
+      });
+    } else {
+      var m = state.plan.meta || {};
+      html = '<option value="' + esc(state.planId || '') + '">' + esc(
+        (schoolName() || '（校名待补）') + ' · ' + (m.major || '未命名专业') +
+        ' · ' + (m.year || '') + ' 级（内置）'
+      ) + '</option>';
+    }
+    sel.innerHTML = html;
+    if (state.planId) sel.value = state.planId;
+
+    $('planTip').textContent = state.books.length
+      ? '共 ' + state.books.length + ' 个方案 · 换方案不会动你已录的成绩'
+      : (location.protocol === 'file:'
+        ? '本地打开时只读得到内置方案；传到 GitHub Pages 后会自动列出 data/ 里的所有方案'
+        : '没读到 data/index.json：确认上传时把整个 data 文件夹一起传了');
+
+    var total = Number((state.plan.meta || {}).totalTerms) || 8;
+    var opt = '';
+    for (var t = 1; t <= total; t++) {
+      opt += '<option value="' + t + '"' + (t === state.curTerm ? ' selected' : '') + '>第 ' + t + ' 学期</option>';
+    }
+    $('termSelect').innerHTML = opt;
+  }
+
+  function termsText(arr) {
+    if (!arr || !arr.length) return '每学期都开';
+    return '第 ' + arr.join('、') + ' 学期';
+  }
+
+  function renderRisk() {
+    var rk = computeRisk(state.plan, result, state.curTerm);
+    var badge = $('riskBadge');
+    badge.className = 'risk-badge ' + rk.level;
+    badge.textContent = ({ ok: '正常', watch: '留意', mid: '要抓紧', high: '有风险' })[rk.level];
+    $('riskHint').textContent = '按「现在第 ' + rk.curTerm + ' 学期」算，还剩 ' + rk.termsLeft + ' 个学期';
+
+    function sum(list) {
+      return list.reduce(function (s, it) { return s + it.credit; }, 0);
+    }
+    function row(it) {
+      return '<div class="risk-row ' + it.cls + '">' +
+        '<span class="rtitle">' + esc(it.course.name) + '</span>' +
+        '<span class="rsub">' + esc(it.moduleName) + ' · ' + fmt(it.credit) + ' 学分</span>' +
+        '<span class="rwhy">' + it.why + '</span></div>';
+    }
+    function section(title, cls, list, cap) {
+      if (!list.length) return '';
+      cap = cap || 6;
+      var s = '<div class="risk-sec ' + cls + '">' +
+        '<div class="risk-sec-head">' + title +
+        '<span class="risk-count">' + list.length + ' 门 · ' + fmt(sum(list)) + ' 学分</span></div>';
+      list.slice(0, cap).forEach(function (it) { s += row(it); });
+      if (list.length > cap) {
+        s += '<div class="risk-more">还有 ' + (list.length - cap) + ' 门没列出来</div>';
+      }
+      return s + '</div>';
+    }
+
+    rk.lost.forEach(function (it) {
+      it.cls = 'lost';
+      it.why = '建议开课学期已过 · 原计划' + termsText(it.terms);
+    });
+    rk.last.forEach(function (it) {
+      it.cls = 'last';
+      it.why = '只剩最后一次 · ' + termsText(it.terms);
+    });
+    rk.soon.forEach(function (it) {
+      it.cls = 'soon';
+      it.why = '还剩两次 · ' + termsText(it.terms);
+    });
+
+    var h = '';
+    h += section('① 建议开课学期已经过了，但你还欠着', 'lost', rk.lost);
+    h += section('② 只剩最后一次机会', 'last', rk.last);
+    h += section('③ 还剩两次机会', 'soon', rk.soon);
+
+    if (!h) {
+      h = '<div class="risk-empty">✓ 按现在的开课节奏，剩下的必修课都还有 3 次以上机会</div>';
+    } else {
+      h += '<div class="risk-sub">方案里的学期是「建议开设学期」，不是「只在那一学期开」。①②两档一定要找教务处确认能不能补修或插班。</div>';
+    }
+
+    var pct = Math.min(100, rk.perTerm / 30 * 100);
+    h += '<div class="loadbar">' +
+      '<span>剩余 <b>' + fmt(rk.gap) + '</b> 学分 ÷ ' + rk.termsLeft + ' 个学期 = 每学期约 <b>' +
+      fmt(rk.perTerm) + '</b> 学分</span>' +
+      '<span class="bar ' + (rk.loadLevel === 'ok' ? '' : rk.loadLevel) + '"><i style="width:' +
+      pct.toFixed(0) + '%"></i></span>' +
+      '<span>' + ({ ok: '正常', mid: '偏重，得排满', high: '过重，正常课表塞不下' })[rk.loadLevel] + '</span>' +
+      '</div>';
+    $('riskBody').innerHTML = h;
+  }
+
+  function renderRecon() {
+    var inp = $('reconInput');
+    if (inp.value !== state.recon) inp.value = state.recon;
+    var out = $('reconOut');
+    var v = String(state.recon || '').trim();
+    if (!v) {
+      out.textContent = '填一下，帮你看两边差多少';
+      out.style.color = 'var(--ink2)';
+      return;
+    }
+    var n = Number(v);
+    if (!isFinite(n)) { out.textContent = '填个数字'; out.style.color = 'var(--ink2)'; return; }
+    var mine = result ? result.totalPassed : 0;
+    var d = round1(n - mine);
+    if (Math.abs(d) < 0.01) {
+      out.textContent = '一致（都是 ' + fmt(mine) + ' 学分）—— 这张表可信';
+      out.style.color = 'var(--green)';
+    } else if (d > 0) {
+      out.textContent = '教务比你多 ' + fmt(d) + ' 学分 —— 有课没录进来，或两边算法口径不同';
+      out.style.color = 'var(--amber)';
+    } else {
+      out.textContent = '教务比你少 ' + fmt(-d) + ' 学分 —— 可能把「在修」当成已修，或同一门课重复录了';
+      out.style.color = 'var(--amber)';
+    }
+  }
+
+  function switchPlan(id, silent) {
+    var b = state.books.filter(function (x) { return x.id === id; })[0];
+    if (!b || (!silent && id === state.planId)) { renderPlanBar(); return; }
+    fetch(DATA_ROOT + b.file, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (plan) {
+        if (!plan || !Array.isArray(plan.modules)) throw new Error('方案文件格式不对');
+        state.plan = plan;
+        state.planId = id;
+        state.curTerm = autoCurTerm(plan);
+        save();
+        renderAll();
+      })
+      .catch(function (e) {
+        if (!silent) alert('这个方案没加载成功：' + e.message);
+        renderPlanBar();
+      });
+  }
+
+  function loadBooks() {
+    var want = '';
+    try { want = new URLSearchParams(location.search).get('plan') || ''; } catch (e) { want = ''; }
+    fetch(DATA_ROOT + 'index.json', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (list) {
+        if (!Array.isArray(list) || !list.length) throw new Error('empty');
+        state.books = list;
+        state.online = true;
+        renderPlanBar();
+        if (want && list.some(function (b) { return b.id === want; })) switchPlan(want, true);
+      })
+      .catch(function () {
+        state.books = [];
+        state.online = false;
+        renderPlanBar();
+      });
+  }
+
+  function renderAll() {
+    result = compute(state.plan, state.records);
+    // 没有方案（比如方案被抽掉了）：藏起所有依赖方案的板块，只留引导
+    var empty = !hasPlan();
+    ['cards', 'recon', 'riskPanel', 'modPanel', 'gapPanel'].forEach(function (id) {
+      var el = $(id);
+      if (el) el.classList.toggle('hide', empty);
+    });
+    var ep = $('emptyPlan');
+    if (ep) ep.hidden = !empty;
+    renderDatalist();
+    renderMeta();
+    renderCards();
+    renderModules();
+    renderNotes();
+    renderGaps();
+    renderTable();
+    renderPlanBar();
+    renderRisk();
+    renderRecon();
+  }
+
+  /* ---------------- 表格交互 ---------------- */
+  function updateRowMark(i, liveOk) {
+    var tr = $('tbody').querySelector('tr[data-i="' + i + '"]');
+    if (!tr) return;
+    var cell = tr.querySelector('td.c');
+    if (!cell) return;
+    cell.innerHTML = liveOk
+      ? '<span class="matched" title="已匹配到培养方案">✓</span>'
+      : '<span class="unmatched" title="培养方案里没有这门课">·</span>';
+  }
+
+  // 只重建这一行的模块下拉，不动整表，避免打字时焦点丢失
+  function refreshRowSelect(i) {
+    var tr = $('tbody').querySelector('tr[data-i="' + i + '"]');
+    if (!tr) return;
+    var live = result.records[i];
+    if (!live) return;
+    var sel = tr.querySelector('[data-f="moduleId"]');
+    if (!sel) return;
+    var manual = (state.records[i] && state.records[i].moduleId) || '';
+    sel.innerHTML = moduleOptionsHtml(manual, live.autoModuleName);
+    sel.value = manual;
+  }
+
+  $('tbody').addEventListener('input', function (e) {
+    var input = e.target;
+    var tr = input.closest('tr');
+    if (!tr) return;
+    var i = Number(tr.getAttribute('data-i'));
+    var field = input.getAttribute('data-f');
+    if (!field) return;
+    var rec = state.records[i];
+    if (!rec) return;
+
+    if (field === 'credit' || field === 'name' || field === 'code') {
+      rec[field] = input.value;
+    } else {
+      rec[field] = input.value;
+    }
+
+    if (field === 'name' || field === 'code') {
+      var pc = findPlanCourse(planCourseIndex(state.plan), { name: rec.name || '', code: rec.code || '' });
+      if (pc) {
+        if (rec.credit === '' || rec.credit == null) {
+          rec.credit = pc.credit;
+          var ci = tr.querySelector('[data-f="credit"]');
+          if (ci) ci.value = pc.credit;
+        }
+      }
+    }
+    save();
+    renderSummary();
+    var live = result.records[i] || {};
+    updateRowMark(i, live.matched);
+    refreshRowSelect(i);
+  });
+
+  $('tbody').addEventListener('change', function (e) {
+    var input = e.target;
+    var tr = input.closest('tr');
+    if (!tr) return;
+    var i = Number(tr.getAttribute('data-i'));
+    var field = input.getAttribute('data-f');
+    if (!field) return;
+    var rec = state.records[i];
+    if (!rec) return;
+    rec[field] = input.value;
+    save();
+    renderSummary();
+  });
+
+  $('tbody').addEventListener('click', function (e) {
+    var btn = e.target.closest('.row-del');
+    if (!btn) return;
+    var tr = btn.closest('tr');
+    var i = Number(tr.getAttribute('data-i'));
+    state.records.splice(i, 1);
+    save();
+    renderAll();
+  });
+
+  /* ---------------- 按钮 ---------------- */
+  function addRow(seed) {
+    var rec = Object.assign({ id: uid(), code: '', name: '', credit: '', status: 'passed', moduleId: '' }, seed || {});
+    state.records.push(rec);
+    save();
+    renderAll();
+    var rows = $('tbody').querySelectorAll('tr');
+    var last = rows[rows.length - 1];
+    if (last) {
+      var nameInput = last.querySelector('[data-f="name"]');
+      if (nameInput) nameInput.focus();
+      last.scrollIntoView({ block: 'nearest' });
+    }
+  }
+
+  $('btnAdd').addEventListener('click', function () { addRow(); });
+
+  $('btnClean').addEventListener('click', function () {
+    if (!state.records.length) return;
+    if (!confirm('清空所有已录入的课程？培养方案会保留。')) return;
+    state.records = [];
+    save();
+    renderAll();
+  });
+
+  $('btnExport').addEventListener('click', function () {
+    var data = JSON.stringify({
+      plan: state.plan, records: state.records, schools: state.schools || {},
+      exportedAt: new Date().toISOString()
+    }, null, 2);
+    var blob = new Blob([data], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    var d = new Date();
+    var stamp = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+    a.download = '毕业学分备份-' + stamp + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  });
+
+  $('fileImport').addEventListener('change', function (e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var obj = JSON.parse(String(reader.result));
+        var plan = obj.plan || (obj.modules ? obj : null);
+        var records = obj.records || [];
+        if (!plan || !Array.isArray(plan.modules)) throw new Error('文件里没有找到培养方案（plan.modules）');
+        state.plan = plan;
+        state.records = Array.isArray(records) ? records : [];
+        if (obj.schools && typeof obj.schools === 'object') {
+          Object.keys(obj.schools).forEach(function (k) { state.schools[k] = obj.schools[k]; });
+        }
+        state.planId = plan.id || state.planId;
+        save();
+        renderAll();
+      } catch (err) {
+        alert('导入失败：' + err.message);
+      }
+    };
+    reader.readAsText(file, 'utf-8');
+    e.target.value = '';
+  });
+
+  /* ---------------- 校名自己填 ---------------- */
+  $('schoolInput').addEventListener('input', function () {
+    state.schools[state.planId] = this.value.replace(/\s+/g, ' ').trim();
+    fitSchool();
+    save();
+  });
+  $('schoolInput').addEventListener('blur', function () {
+    this.value = this.value.replace(/\s+/g, ' ').trim();
+    renderMeta();
+    renderPlanBar();
+  });
+  $('schoolInput').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') this.blur();
+  });
+
+  /* ---------------- 培养方案编辑 ---------------- */
+  $('btnPlan').addEventListener('click', function () {
+    $('planText').value = JSON.stringify(state.plan, null, 2);
+    $('planErr').classList.remove('show');
+    $('maskPlan').classList.add('show');
+  });
+  $('planCancel').addEventListener('click', function () {
+    $('maskPlan').classList.remove('show');
+  });
+  $('planSave').addEventListener('click', function () {
+    try {
+      var obj = JSON.parse($('planText').value);
+      if (!obj || !Array.isArray(obj.modules) || !obj.modules.length) throw new Error('缺少 modules 数组');
+      obj.modules.forEach(function (m) {
+        if (!m.id) m.id = 'm' + Math.random().toString(36).slice(2, 6);
+        if (!Array.isArray(m.courses)) m.courses = [];
+        m.require = Number(m.require) || 0;
+      });
+      if (!obj.meta) obj.meta = {};
+      state.plan = obj;
+      // 模块 id 可能变了，清掉失效的手动归属
+      var ids = {};
+      obj.modules.forEach(function (m) { ids[m.id] = 1; });
+      state.records.forEach(function (r) {
+        if (r.moduleId && !ids[r.moduleId]) r.moduleId = '';
+      });
+      save();
+      renderAll();
+      $('maskPlan').classList.remove('show');
+    } catch (err) {
+      var el = $('planErr');
+      el.textContent = 'JSON 解析失败：' + err.message;
+      el.classList.add('show');
+    }
+  });
+
+  /* ---------------- 批量粘贴 ---------------- */
+  $('btnBatch').addEventListener('click', function () {
+    $('batchText').value = '';
+    $('maskBatch').classList.add('show');
+    setTimeout(function () { $('batchText').focus(); }, 50);
+  });
+  $('batchCancel').addEventListener('click', function () {
+    $('maskBatch').classList.remove('show');
+  });
+  $('batchSave').addEventListener('click', function () {
+    var rows = parseScoreRows($('batchText').value);
+    var pidx = planCourseIndex(state.plan);
+    var added = 0, updated = 0;
+
+    /* 同一门课（课程号相同，或没有课程号时课名相同）只留一条，
+       后面这次为准 —— 重修、重复粘贴整页都不会把学分算两遍 */
+    var keyOf = function (code, name) {
+      if (code) return 'c:' + normCode(code);
+      var n = normName(name);
+      return n ? 'n:' + n : '';
+    };
+    var index = {};
+    state.records.forEach(function (rec, i) {
+      var k = keyOf(rec.code, rec.name);
+      if (k) index[k] = i;
+    });
+
+    rows.forEach(function (r) {
+      var pc = findPlanCourse(pidx, { name: r.name, code: r.code });
+      var code = r.code || (pc ? pc.code : '');
+      var credit = r.credit != null ? r.credit : (pc ? pc.credit : '');
+      var k = keyOf(code, r.name);
+      var at = (k && index[k] != null) ? index[k] : -1;
+      if (at >= 0) {
+        var rec = state.records[at];
+        rec.code = code || rec.code;
+        rec.name = r.name || rec.name;
+        rec.credit = credit;
+        rec.status = r.status;
+        if (!rec.moduleId && pc) rec.moduleId = pc.moduleId;
+        updated++;
+        return;
+      }
+      var fresh = {
+        id: uid(),
+        code: code,
+        name: r.name,
+        credit: credit,
+        status: r.status,
+        moduleId: pc ? pc.moduleId : ''
+      };
+      state.records.push(fresh);
+      if (k) index[k] = state.records.length - 1;
+      added++;
+    });
+
+    save();
+    renderAll();
+    $('maskBatch').classList.remove('show');
+    if (added === 0 && updated === 0) {
+      alert('没解析出课程，检查一下每行是不是至少有两段（课名 + 学分）');
+    } else if (updated > 0) {
+      console.log('批量粘贴：新增 ' + added + ' 门，更新 ' + updated + ' 门');
+    }
+  });
+
+  /* 使用说明 */
+  $('btnHelp').addEventListener('click', function () {
+    $('maskHelp').classList.add('show');
+  });
+  $('helpClose').addEventListener('click', function () {
+    $('maskHelp').classList.remove('show');
+  });
+
+  /* 点遮罩 / ESC 关闭弹窗 */
+  document.querySelectorAll('.mask').forEach(function (mask) {
+    mask.addEventListener('mousedown', function (e) {
+      if (e.target === mask) mask.classList.remove('show');
+    });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.mask.show').forEach(function (m) { m.classList.remove('show'); });
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      if ($('maskPlan').classList.contains('show')) $('planSave').click();
+      if ($('maskBatch').classList.contains('show')) $('batchSave').click();
+    }
+  });
+
+  /* ---------------- 方案条 / 对账 的交互 ---------------- */
+  $('termSelect').addEventListener('change', function () {
+    state.curTerm = Number(this.value) || 1;
+    save();
+    renderRisk();
+  });
+
+  $('planSelect').addEventListener('change', function () { switchPlan(this.value, false); });
+
+  $('reconInput').addEventListener('input', function () {
+    state.recon = this.value;
+    save();
+    renderRecon();
+  });
+
+  $('btnShare').addEventListener('click', function () {
+    var url = location.href.split('#')[0].split('?')[0] + '?plan=' + encodeURIComponent(state.planId || '');
+    function fallback() { window.prompt('复制这个链接发给同学，打开就是这份方案', url); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () {
+        alert('链接已复制：\n' + url);
+      }, fallback);
+    } else { fallback(); }
+  });
+
+  $('btnImportPlan').addEventListener('click', function () {
+    var inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = '.json,application/json';
+    inp.addEventListener('change', function () {
+      var f = inp.files && inp.files[0];
+      if (!f) return;
+      var fr = new FileReader();
+      fr.onload = function () {
+        try {
+          var obj = JSON.parse(fr.result);
+          var plan = obj && obj.plan ? obj.plan : (obj && obj.modules ? obj : null);
+          if (!plan || !Array.isArray(plan.modules)) throw new Error('这不是培养方案文件');
+          state.plan = plan;
+          state.planId = plan.id || '';
+          state.curTerm = autoCurTerm(plan);
+          save();
+          renderAll();
+          alert('方案已换成：' + (((plan.meta || {}).major) || '未命名专业'));
+        } catch (e) { alert('导入失败：' + e.message); }
+      };
+      fr.readAsText(f, 'utf-8');
+    });
+    inp.click();
+  });
+
+  $('btnDemo').addEventListener('click', function () {
+    state.records = JSON.parse(JSON.stringify(SAMPLE_RECORDS));
+    save();
+    renderAll();
+  });
+
+  /* ---------------- 启动 ---------------- */
+  load();
+  if (/[?&]demo=1/.test(location.search)) {
+    state.records = JSON.parse(JSON.stringify(SAMPLE_RECORDS));
+    save();
+  }
+  renderAll();
+  loadBooks();
+})();
+</script>
+</body>
+</html>
